@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Subham Pradhan - MERN Stack Developer, Hackathon Finalist, and B.Tech CSE student at Gandhi Institute for Education and Technology. Explore my projects, skills, and achievements." />
+  <meta name="keywords"
+    content="Subham Pradhan, MERN Stack Developer, Portfolio, Hackathon, React Developer, Node.js, Web Developer, CSE Student" />
+  <meta name="author" content="Subham Pradhan" />
+  <meta property="og:title" content="Subham Pradhan | MERN Stack Developer & Tech Innovator" />
+  <meta property="og:description"
+    content="Portfolio of Subham Pradhan – MERN Stack Developer, Hackathon Finalist, and emerging tech innovator." />
+  <meta property="og:type" content="website" />
+  <title>Subham Pradhan | Portfolio</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="intro.css" />
+</head>
+
+
+<body>
+  <!-- Next-Level Emotional Intro Overlay -->
+  <!-- Ultra-Fast Cinematic Intro Overlay -->
+  <div id="intro-overlay" class="intro-overlay">
+    <div class="intro-bg-gradient"></div>
+    <div id="intro-particles-canvas"></div>
+
+    <div class="intro-content-wrap">
+      <!-- Energy Core (Phase 1 & 2) -->
+      <div id="intro-core-wrap" class="intro-core-wrap active">
+        <div id="energy-core" class="energy-core">
+          <div class="core-inner"></div>
+          <div class="core-tech-icons">
+            <i class="fab fa-react"></i>
+            <i class="fab fa-node-js"></i>
+            <i class="fas fa-database"></i>
+          </div>
+        </div>
+        <div class="intro-main-text">
+          <h1 id="intro-welcome" class="intro-welcome">Welcome to the Digital Universe</h1>
+          <h2 id="intro-name" class="intro-name">Subham Pradhan</h2>
+        </div>
+      </div>
+
+      <!-- Identity Reveal (Phase 3) -->
+      <div id="intro-identity" class="intro-identity">
+        <div class="holo-scan-box">
+          <div class="scan-line"></div>
+          <img src="subham.jpeg" alt="Subham Pradhan" class="intro-profile-img" />
+        </div>
+        <p class="intro-identity-tag">MERN Stack Developer • Tech Innovator</p>
+      </div>
+
+      <!-- Portal (Phase 4) -->
+      <div id="intro-portal-full" class="intro-portal-full">
+        <div class="portal-rings"></div>
+        <h3 class="portal-msg">Enter My Portfolio</h3>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Particle Canvas -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#home" class="nav-logo">
+        <span class="logo-text">SP</span>
+        <span class="logo-dot"></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="nav-link active" data-section="home">Home</a></li>
+        <li><a href="#about" class="nav-link" data-section="about">About</a></li>
+        <li><a href="#skills" class="nav-link" data-section="skills">Skills</a></li>
+        <li><a href="#achievements" class="nav-link" data-section="achievements">Achievements</a></li>
+        <li><a href="#resume" class="nav-link" data-section="resume">Resume</a></li>
+        <li><a href="#certificates" class="nav-link" data-section="certificates">Certificates</a></li>
+        <li><a href="#experience" class="nav-link" data-section="experience">Experience</a></li>
+        <li><a href="#education" class="nav-link" data-section="education">Education</a></li>
+        <li><a href="#journey" class="nav-link" data-section="journey">My Journey</a></li>
+        <li><a href="#contact" class="nav-link" data-section="contact">Contact</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="hero holograph-resume-sec" id="home" style="padding: 120px 0 60px;">
+    <!-- Cinematic effects + Holographic Theme -->
+    <div class="cyber-bg">
+      <div class="tech-grid"></div>
+      <div class="digital-noise"></div>
+      <div class="floating-particles" id="particles-home"></div>
+    </div>
+
+    <div class="cinematic-stardust" id="stardust"></div>
+    <div class="cinematic-light-leaks"></div>
+    <div class="hero-grid-bg"></div>
+
+    <div class="hero-content relative-z">
+      <!-- Top Title Area -->
+      <div class="hero-top-header reveal-up">
+        <h1 class="hero-super-title">SUBHAM PRADHAN</h1>
+        <h2 class="hero-super-subtitle">WELCOME TO MY DIGITAL UNIVERSE</h2>
+      </div>
+
+      <div class="hero-main-layout">
+        <!-- LEFT: Sci-Fi ID Card -->
+        <div class="hero-left reveal-left">
+          <div class="cyber-id-card-wrap">
+            <div class="cyber-id-card">
+              <div class="cyber-corner top-left"></div>
+              <div class="cyber-corner top-right"></div>
+              <div class="cyber-corner bottom-left"></div>
+              <div class="cyber-corner bottom-right"></div>
+
+              <div class="cyber-badge cb-top-left"><i class="fas fa-satellite-dish"></i> SYSTEM ONLINE</div>
+              <div class="cyber-badge cb-top-right"><i class="fab fa-node-js"></i> Node.js</div>
+
+              <div class="cyber-image-wrap">
+                <img src="subha.jpeg" alt="Subham Pradhan" class="cyber-dp" />
+                <div class="cyber-scanline"></div>
+              </div>
+
+              <div class="cyber-badge cb-bottom-left">SUBHAM<br>PRADHAN</div>
+              <div class="cyber-badge cb-bottom-right"><i class="fas fa-cloud"></i> GDG Lead</div>
+            </div>
+            <div class="cyber-title-banner">
+              <span class="cyber-dot"></span> SUBHAM PRADHAN - TECH INNOVATOR
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Information & Stats -->
+        <div class="hero-right reveal-right">
+          <ul class="hero-roles-list">
+            <li><i class="fas fa-cloud"></i> Cloud Lead – GDG On Campus</li>
+            <li><i class="fas fa-rocket"></i> MERN Stack Developer | Full-Stack Enthusiast</li>
+            <li><i class="fas fa-laptop-code"></i> Web Development Intern – Web Bocket</li>
+            <li><i class="fas fa-shield-alt"></i> Cybersecurity & Python Full Stack Intern – Eduskills Academy</li>
+            <li><i class="fas fa-lightbulb"></i> Co-Founder & COO – Nidhi Setu (FinTech Platform)</li>
+            <li><i class="fas fa-graduation-cap"></i> B.Tech CSE – GIET | Google Cloud Arcade Novice</li>
+          </ul>
+
+          <div class="hero-achieves-list">
+            <div class="achieve-row">
+              <div class="achieve-icon"><i class="fas fa-medal"></i></div>
+              <div class="achieve-text">1st Runner-Up · IIT Bhubaneswar & Odisha Police</div>
+            </div>
+            <div class="achieve-row">
+              <div class="achieve-icon"><i class="fas fa-globe"></i></div>
+              <div class="achieve-text">GEO Hack Finalist · IIIT Bhubaneswar</div>
+            </div>
+            <div class="achieve-row">
+              <div class="achieve-icon"><i class="fas fa-lightbulb"></i></div>
+              <div class="achieve-text">BPUT Hackathon Finalist</div>
+            </div>
+          </div>
+
+          <div class="hero-actions-row">
+            <div class="hero-stats-mini">
+              <div class="stat-mini">
+                <span class="stat-num glow-cyan">8</span>
+                <span class="stat-lbl">HACKATHONS</span>
+              </div>
+              <div class="stat-mini">
+                <span class="stat-num glow-cyan">3</span>
+                <span class="stat-lbl">INTERNSHIPS</span>
+              </div>
+            </div>
+
+            <a href="subham resume.pdf" class="btn btn-secondary" download>
+              <i class="fas fa-download"></i> Download Resume
+            </a>
+            <a href="#contact" class="btn btn-primary btn-glow">
+              <i class="fas fa-paper-plane"></i> Contact Me
+            </a>
+          </div>
+
+          <div class="hero-socials-mini">
+            <a href="https://github.com/mrsubham2006" target="_blank"><i class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/subham2006" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+            <a href="mailto:pradhansubham024@gmail.com"><i class="fas fa-envelope"></i></a>
+            <a href="https://twitter.com" target="_blank"><i class="fab fa-twitter"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT SECTION (3D HOLOGRAPHIC INTERFACE) ===== -->
+  <section class="section about about-3d" id="about">
+    <!-- Immersive Tech Background -->
+    <div class="cyber-bg">
+      <div class="tech-grid"></div>
+      <div class="digital-noise"></div>
+      <div class="floating-particles" id="particles-about"></div>
+    </div>
+
+    <div class="container">
+      <div class="section-header reveal-up">
+        <span class="system-label">SYSTEM PROFILE : SUBHAM PRADHAN</span>
+        <h2 class="about-3d-title">About <span class="gradient-text">Me</span></h2>
+        <div class="cyber-underline"></div>
+      </div>
+
+      <!-- Main 3D Holographic Dashboard -->
+      <div class="holographic-dashboard">
+        <!-- Center Hologram System -->
+        <div class="hologram-system reveal-up">
+          <div class="hologram-tilt-container">
+            <div class="hologram-scanner">
+              <div class="scanner-ring ring-l1"></div>
+              <div class="scanner-ring ring-l2"></div>
+              <div class="scanner-ring ring-l3"></div>
+              <div class="scanner-ring ring-l4"></div>
+              <div class="profile-hologram">
+                <img src="subham.jpeg" alt="Subham Pradhan" class="hologram-img" />
+                <div class="hologram-flicker"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Info Panels (Connected to Center) -->
+          <div class="floating-panels-container">
+            <!-- Panel 1: Education -->
+            <div class="floating-panel p-edu p-cyan reveal-up">
+              <div class="panel-content">
+                <i class="fas fa-graduation-cap"></i>
+                <div class="panel-text">
+                  <span class="panel-label">Education</span>
+                  <span class="panel-value">B.Tech CSE</span>
+                </div>
+                <div class="panel-line"></div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Institute -->
+            <div class="floating-panel p-inst p-purple reveal-up">
+              <div class="panel-content">
+                <i class="fas fa-university"></i>
+                <div class="panel-text">
+                  <span class="panel-label">Institute</span>
+                  <span class="panel-value">GIET,BBSR</span>
+                </div>
+                <div class="panel-line"></div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Location -->
+            <div class="floating-panel p-loc p-gold reveal-up">
+              <div class="panel-content">
+                <i class="fas fa-map-marker-alt"></i>
+                <div class="panel-text">
+                  <span class="panel-label">Location</span>
+                  <span class="panel-value">Bhubaneswar,ODISHA</span>
+                </div>
+                <div class="panel-line"></div>
+              </div>
+            </div>
+
+            <!-- Panel 4: Specialization -->
+            <div class="floating-panel p-spec p-pink reveal-up">
+              <div class="panel-content">
+                <i class="fas fa-code"></i>
+                <div class="panel-text">
+                  <span class="panel-label">Tech Focus</span>
+                  <span class="panel-value">MERN Stack</span>
+                </div>
+                <div class="panel-line"></div>
+              </div>
+            </div>
+          </div> <!-- End floating panels -->
+        </div> <!-- End hologram-system -->
+
+        <!-- Description Glass Panel -->
+        <div class="about-desc-panel reveal-up" style="margin: 0 auto;">
+          <div class="glass-container">
+            <div class="panel-header">
+              <div class="status-dots"><span></span><span></span><span></span></div>
+              <span class="panel-title">BIOMETRIC_DATA.EXE</span>
+            </div>
+            <p class="desc-text-3d">
+              “Hello, I’m <strong>Subham Pradhan</strong>, a passionate B.Tech Computer Science Engineering student
+              and
+              <strong>MERN Stack Developer</strong>. I enjoy building modern full-stack applications and exploring
+              innovative technologies.”
+            </p>
+            <p class="desc-text-3d">
+              “My hackathon journey includes securing <strong>1st Runner-Up at IIT Bhubaneswar</strong> in
+              collaboration
+              with Odisha Police,
+              becoming a <strong>GEO Hack Finalist at IIIT Bhubaneswar</strong>, and reaching the finals of the
+              <strong>BPUT
+                Hackathon</strong> .”
+            </p>
+            <p class="desc-text-3d">
+              “I have also completed internships at <strong>Web Bocket,Eduskill and Cognifyz</strong> where I gained
+              real-world
+              development experience.
+              As a <strong>GDG Cloud Lead</strong>, I actively engage with the developer community and help others
+              learn
+              and grow.”
+            </p>
+          </div>
+        </div>
+
+        <!-- Achievement Holograms Grid (Colorful & 3D) -->
+        <div class="achievement-holograms">
+          <div class="achieve-h-card h-cyan reveal-up" style="--delay: 0.1s">
+            <div class="h-card-inner">
+              <i class="fas fa-trophy"></i>
+              <span>IIT Bhubaneswar — 1st Runner-Up</span>
+            </div>
+          </div>
+          <div class="achieve-h-card h-purple reveal-up" style="--delay: 0.2s">
+            <div class="h-card-inner">
+              <i class="fas fa-cloud"></i>
+              <span>GDG Cloud Lead</span>
+            </div>
+          </div>
+          <div class="achieve-h-card h-gold reveal-up" style="--delay: 0.3s">
+            <div class="h-card-inner">
+              <i class="fas fa-briefcase"></i>
+              <span>2x Industry Internships</span>
+            </div>
+          </div>
+          <div class="achieve-h-card h-pink reveal-up" style="--delay: 0.4s">
+            <div class="h-card-inner">
+              <i class="fas fa-rocket"></i>
+              <span>3x Hackathon Finalist</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SKILLS SECTION ===== -->
+  <section class="section skills holograph-resume-sec" id="skills">
+    <div class="cyber-bg">
+      <div class="tech-grid"></div>
+      <div class="digital-noise"></div>
+      <div class="floating-particles" id="particles-skills"></div>
+    </div>
+
+    <div class="container relative-z">
+      <div class="section-header resume-holo-header reveal-up">
+        <span class="system-label holo-lbl">TECHNICAL ARSENAL</span>
+        <h2 class="holograph-title">My <span class="gradient-text scan-text">Skills</span></h2>
+        <div class="cyber-underline animated-underline"></div>
+      </div>
+      <div class="skills-grid">
+        <!-- Frontend -->
+        <div class="skill-category reveal-up" style="--delay:0.1s">
+          <h3 class="skill-cat-title"><i class="fas fa-palette"></i> Frontend</h3>
+          <div class="skill-cards">
+            <div class="skill-card" data-skill="html">
+              <div class="skill-icon" style="--color:#e34c26"><i class="fab fa-html5"></i></div>
+              <span>HTML5</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:95%"></div>
+              </div>
+            </div>
+            <div class="skill-card" data-skill="css">
+              <div class="skill-icon" style="--color:#264de4"><i class="fab fa-css3-alt"></i></div>
+              <span>CSS3</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:90%"></div>
+              </div>
+            </div>
+            <div class="skill-card" data-skill="js">
+              <div class="skill-icon" style="--color:#f7df1e"><i class="fab fa-js"></i></div>
+              <span>JavaScript</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:88%"></div>
+              </div>
+            </div>
+            <div class="skill-card" data-skill="react">
+              <div class="skill-icon" style="--color:#61dafb"><i class="fab fa-react"></i></div>
+              <span>React.js</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:85%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Backend -->
+        <div class="skill-category reveal-up" style="--delay:0.2s">
+          <h3 class="skill-cat-title"><i class="fas fa-server"></i> Backend</h3>
+          <div class="skill-cards">
+            <div class="skill-card" data-skill="node">
+              <div class="skill-icon" style="--color:#68a063"><i class="fab fa-node-js"></i></div>
+              <span>Node.js</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:82%"></div>
+              </div>
+            </div>
+            <div class="skill-card" data-skill="express">
+              <div class="skill-icon" style="--color:#ffffff"><i class="fas fa-wind"></i></div>
+              <span>Express.js</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:80%"></div>
+              </div>
+            </div>
+            <div class="skill-card" data-skill="rest">
+              <div class="skill-icon" style="--color:#00d4aa"><i class="fas fa-plug"></i></div>
+              <span>REST APIs</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:85%"></div>
+              </div>
+            </div>
+            <div class="skill-card" data-skill="firebase">
+              <div class="skill-icon" style="--color:#ffca28"><i class="fas fa-fire"></i></div>
+              <span>Firebase</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:75%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Database -->
+        <div class="skill-category reveal-up" style="--delay:0.3s">
+          <h3 class="skill-cat-title"><i class="fas fa-database"></i> Database</h3>
+          <div class="skill-cards">
+            <div class="skill-card" data-skill="mongo">
+              <div class="skill-icon" style="--color:#13aa52"><i class="fas fa-leaf"></i></div>
+              <span>MongoDB</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:80%"></div>
+              </div>
+            </div>
+            <div class="skill-card" data-skill="mysql">
+              <div class="skill-icon" style="--color:#00758f"><i class="fas fa-table"></i></div>
+              <span>MySQL</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:75%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Tools -->
+        <div class="skill-category reveal-up" style="--delay:0.4s">
+          <h3 class="skill-cat-title"><i class="fas fa-tools"></i> Tools & Cloud</h3>
+          <div class="skill-cards">
+            <div class="skill-card" data-skill="git">
+              <div class="skill-icon" style="--color:#f05032"><i class="fab fa-git-alt"></i></div>
+              <span>Git</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:88%"></div>
+              </div>
+            </div>
+            <div class="skill-card" data-skill="github">
+              <div class="skill-icon" style="--color:#ffffff"><i class="fab fa-github"></i></div>
+              <span>GitHub</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:88%"></div>
+              </div>
+            </div>
+            <div class="skill-card" data-skill="cloud">
+              <div class="skill-icon" style="--color:#4285f4"><i class="fas fa-cloud"></i></div>
+              <span>Cloud</span>
+              <div class="skill-bar">
+                <div class="skill-fill" style="--w:72%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ACHIEVEMENTS SECTION ===== -->
+  <section class="section achievements holograph-resume-sec" id="achievements">
+    <div class="cyber-bg">
+      <div class="tech-grid"></div>
+      <div class="digital-noise"></div>
+      <div class="floating-particles" id="particles-achievements"></div>
+    </div>
+
+    <div class="container relative-z">
+      <div class="section-header resume-holo-header reveal-up">
+        <span class="system-label holo-lbl">MILESTONES</span>
+        <h2 class="holograph-title">My <span class="gradient-text scan-text">Achievements</span></h2>
+        <div class="cyber-underline animated-underline"></div>
+      </div>
+      <div class="achievements-grid">
+        <div class="achievement-card glass-card reveal-up" style="--delay:0.1s">
+          <div class="achievement-icon gold">
+            <i class="fas fa-medal"></i>
+          </div>
+          <div class="achievement-badge">1st Runner Up</div>
+          <h3>IIT Bhubaneswar Hackathon</h3>
+          <p>Secured 1st Runner-Up at the prestigious national hackathon held at IIT Bhubaneswar, organized in
+            collaboration with <strong>Odisha Police</strong> for public safety innovation.</p>
+          <div class="achievement-footer">
+            <span class="ach-tag"><i class="fas fa-map-marker-alt"></i> IIT Bhubaneswar</span>
+            <span class="ach-tag"><i class="fas fa-shield-alt"></i> Odisha Police</span>
+          </div>
+        </div>
+        <div class="achievement-card glass-card reveal-up" style="--delay:0.2s">
+          <div class="achievement-icon purple">
+            <i class="fas fa-globe"></i>
+          </div>
+          <div class="achievement-badge finalist">Finalist</div>
+          <h3>GEO Hack — IIIT Bhubaneswar</h3>
+          <p>Selected as a <strong>GEO Hack Finalist</strong> at IIIT Bhubaneswar, demonstrating expertise in geospatial
+            technology and data-driven application development.</p>
+          <div class="achievement-footer">
+            <span class="ach-tag"><i class="fas fa-map-marked-alt"></i> Geospatial Tech</span>
+            <span class="ach-tag"><i class="fas fa-university"></i> IIIT Bhubaneswar</span>
+          </div>
+        </div>
+        <div class="achievement-card glass-card reveal-up" style="--delay:0.3s">
+          <div class="achievement-icon cyan">
+            <i class="fas fa-trophy"></i>
+          </div>
+          <div class="achievement-badge finalist">Finalist</div>
+          <h3>BPUT Hackathon</h3>
+          <p>Recognized as a <strong>BPUT Hackathon Finalist</strong>, competing among hundreds of teams from top
+            engineering colleges across Odisha in a state-level innovation challenge.</p>
+          <div class="achievement-footer">
+            <span class="ach-tag"><i class="fas fa-users"></i> Team Competition</span>
+            <span class="ach-tag"><i class="fas fa-star"></i> State Level</span>
+          </div>
+        </div>
+        <div class="achievement-card glass-card reveal-up" style="--delay:0.4s">
+          <div class="achievement-icon blue">
+            <i class="fab fa-google"></i>
+          </div>
+          <div class="achievement-badge community">Community</div>
+          <h3>GDG Cloud Lead</h3>
+          <p>Serving as a <strong>Google Developer Group (GDG) Member and Cloud Lead</strong>, organizing tech events,
+            mentoring peers, and promoting cloud technologies in the community.</p>
+          <div class="achievement-footer">
+            <span class="ach-tag"><i class="fas fa-cloud"></i> Google Cloud</span>
+            <span class="ach-tag"><i class="fas fa-users-cog"></i> Leadership</span>
+          </div>
+        </div>
+      </div>
+  </section>
+
+  <!-- ===== RESUME SECTION (HOLOGRAPHIC TERMINAL) ===== -->
+  <section class="section resume holograph-resume-sec" id="resume">
+    <!-- Immersive Tech Background -->
+    <div class="cyber-bg">
+      <div class="tech-grid"></div>
+      <div class="digital-noise"></div>
+      <div class="floating-particles" id="particles-resume"></div>
+      <div class="resume-glow-orbs"></div>
+    </div>
+
+    <div class="container relative-z">
+      <!-- Futuristic Header -->
+      <div class="section-header resume-holo-header reveal-up">
+        <span class="system-label holo-lbl">PROFESSIONAL SUMMARY</span>
+        <h2 class="holograph-title">My <span class="gradient-text scan-text">Resume</span></h2>
+        <div class="cyber-underline animated-underline"></div>
+      </div>
+
+      <!-- Holographic Card Centerpiece -->
+      <div class="resume-hologram-wrapper reveal-up">
+        <!-- Floating orbs around card -->
+        <div class="orbit-orb orb-1"></div>
+        <div class="orbit-orb orb-2"></div>
+        <div class="orbit-orb orb-3"></div>
+
+        <div class="hologram-glass-card" id="resumeHoloCard">
+          <div class="hologram-border-sweep"></div>
+
+          <div class="holo-resume-content">
+            <!-- Holographic Document Icon -->
+            <div class="holo-doc-icon">
+              <i class="fas fa-file-invoice"></i>
+              <div class="doc-scanner-line"></div>
+              <div class="doc-glow"></div>
+            </div>
+
+            <!-- Resume Info -->
+            <div class="holo-doc-text">
+              <h3 class="holo-r-title">Professional Portfolio Resume</h3>
+              <p class="holo-r-subtitle">Subham Pradhan <span class="divider">|</span> MERN Stack Developer</p>
+            </div>
+
+            <!-- Interactive Buttons -->
+            <div class="holo-doc-actions">
+              <button class="btn btn-holo-primary" id="viewResumeBtn">
+                <i class="fas fa-eye"></i>
+                <span>VIEW RESUME</span>
+              </button>
+              <a href="subham resume.pdf" class="btn btn-holo-glass" download>
+                <i class="fas fa-download"></i>
+                <span>DOWNLOAD PDF</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CERTIFICATES SECTION ===== -->
+  <section class="section certificates holograph-resume-sec" id="certificates">
+    <div class="cyber-bg">
+      <div class="tech-grid"></div>
+      <div class="digital-noise"></div>
+      <div class="floating-particles" id="particles-certificates"></div>
+    </div>
+
+    <div class="container relative-z">
+      <div class="section-header resume-holo-header reveal-up">
+        <span class="system-label holo-lbl">CREDENTIALS</span>
+        <h2 class="holograph-title">My <span class="gradient-text scan-text">Certificates</span></h2>
+        <div class="cyber-underline animated-underline"></div>
+        <p class="section-subtitle" style="margin-top: 15px;">Click any certificate to view it in full</p>
+      </div>
+      <div class="cert-grid" id="certGrid">
+        <!-- Certificate cards are rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Certificate Modal -->
+  <div class="modal-overlay" id="certModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose" aria-label="Close modal"><i class="fas fa-times"></i></button>
+      <div class="modal-content">
+        <img src="" alt="" id="modalCertImg" class="modal-cert-img" />
+        <div class="modal-cert-info">
+          <h3 id="modalCertTitle"></h3>
+          <p id="modalCertOrg"></p>
+          <span id="modalCertDate"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== EXPERIENCE (TIMELINE) ===== -->
+  <section class="section experience" id="experience">
+    <div class="container">
+      <div class="section-header reveal-up">
+        <span class="section-tag">Work History</span>
+        <h2 class="section-title">My <span class="gradient-text">Experience</span></h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="holo-list-container">
+        <!-- ROLE & EXPERIENCE ITEMS -->
+        <div class="holo-list-group">
+          <div class="holo-list-item h-gold reveal-up" style="--delay: 0.1s;">
+            <div class="holo-item-icon"><i class="fas fa-cloud"></i></div>
+            <div class="holo-item-text"><strong>Cloud Lead</strong> – GDG On Campus</div>
+            <div class="holo-line-glow"></div>
+          </div>
+
+          <div class="holo-list-item h-cyan reveal-up" style="--delay: 0.2s;">
+            <div class="holo-item-icon"><i class="fas fa-rocket"></i></div>
+            <div class="holo-item-text"><strong>MERN Stack Developer</strong> | Full-Stack Enthusiast</div>
+            <div class="holo-line-glow"></div>
+          </div>
+
+          <div class="holo-list-item h-purple reveal-up" style="--delay: 0.3s;">
+            <div class="holo-item-icon"><i class="fas fa-laptop-code"></i></div>
+            <div class="holo-item-text"><strong>Web Development Intern</strong> – Web Bocket</div>
+            <div class="holo-line-glow"></div>
+          </div>
+
+          <div class="holo-list-item h-pink reveal-up" style="--delay: 0.4s;">
+            <div class="holo-item-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="holo-item-text"><strong>Cybersecurity & Python Full Stack Intern</strong> – Eduskills Academy
+            </div>
+            <div class="holo-line-glow"></div>
+          </div>
+
+          <div class="holo-list-item h-gold reveal-up" style="--delay: 0.5s;">
+            <div class="holo-item-icon"><i class="fas fa-lightbulb"></i></div>
+            <div class="holo-item-text"><strong>Co-Founder & COO</strong> – Nidhi Setu (FinTech Platform)</div>
+            <div class="holo-line-glow"></div>
+          </div>
+
+          <div class="holo-list-item h-blue reveal-up" style="--delay: 0.6s;">
+            <div class="holo-item-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="holo-item-text"><strong>B.Tech CSE</strong> – GIET | Google Cloud Arcade Novice</div>
+            <div class="holo-line-glow"></div>
+          </div>
+        </div>
+
+        <div class="holo-spacer"></div>
+
+        <!-- HACKATHON ACHIEVEMENTS -->
+        <div class="holo-list-group">
+          <div class="holo-list-item h-cyan reveal-up" style="--delay: 0.7s;">
+            <div class="holo-item-icon"><i class="fas fa-medal"></i></div>
+            <div class="holo-item-text"><strong>1st Runner-Up</strong> · IIT Bhubaneswar & Odisha Police</div>
+            <div class="holo-line-glow"></div>
+          </div>
+
+          <div class="holo-list-item h-cyan reveal-up" style="--delay: 0.8s;">
+            <div class="holo-item-icon"><i class="fas fa-globe"></i></div>
+            <div class="holo-item-text"><strong>GEO Hack Finalist</strong> · IIIT Bhubaneswar</div>
+            <div class="holo-line-glow"></div>
+          </div>
+
+          <div class="holo-list-item h-cyan reveal-up" style="--delay: 0.9s;">
+            <div class="holo-item-icon"><i class="fas fa-lightbulb"></i></div>
+            <div class="holo-item-text"><strong>BPUT Hackathon Finalist</strong></div>
+            <div class="holo-line-glow"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EDUCATION JOURNEY ===== -->
+  <section class="section education" id="education">
+    <div class="container">
+      <div class="section-header reveal-up">
+        <span class="section-tag">Academic Background</span>
+        <h2 class="section-title">Education <span class="gradient-text">Universe</span></h2>
+        <div class="section-line"></div>
+      </div>
+      <!-- 3D Orbital Book Universe -->
+      <div class="orbital-book-universe">
+
+        <div class="universe-system">
+
+          <!-- Central 3D Knowledge Book -->
+          <div class="book-center">
+            <div class="book-glow-aura"></div>
+            <div class="book3d">
+              <div class="book-spine"></div>
+              <div class="book-page page-left"></div>
+              <div class="book-page page-right"></div>
+              <i class="fas fa-book-reader book-icon"></i>
+            </div>
+          </div>
+
+          <!-- Orbiting System Wrapper -->
+          <div class="cards-orbit-ring">
+
+            <!-- Card 1: B.Tech -->
+            <div class="orbiting-card-wrapper wrapper-1">
+              <div class="orbit-card glass-card o-purple" onclick="openEduModal('btech')">
+                <div class="o-card-content">
+                  <h3 class="o-degree"><i class="fas fa-graduation-cap"></i> B.Tech – CSE</h3>
+                  <span class="o-school">GIET, Khurda (BPUT)<br>2024 – 2028</span>
+                  <div class="o-tags">
+                    <span><i class="fas fa-check-circle"></i> GDG Member</span>
+                    <span><i class="fas fa-code"></i> Hackathon Club</span>
+                    <span><i class="fas fa-cloud"></i> Cloud Novice</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Higher Secondary -->
+            <div class="orbiting-card-wrapper wrapper-2">
+              <div class="orbit-card glass-card o-cyan" onclick="openEduModal('hs')">
+                <div class="o-card-content">
+                  <h3 class="o-degree"><i class="fas fa-book-open"></i> Higher Secondary (+2 Science)</h3>
+                  <span class="o-school">ITAMATI Higher Secondary School</span>
+                  <p class="o-desc">Coaching: Vidwan Group of Institution.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Secondary School -->
+            <div class="orbiting-card-wrapper wrapper-3">
+              <div class="orbit-card glass-card o-blue" onclick="openEduModal('sec')">
+                <div class="o-card-content">
+                  <h3 class="o-degree"><i class="fas fa-school"></i> Secondary School</h3>
+                  <span class="o-school">SV High School, Adal</span>
+                  <p class="o-desc">Coaching: Excellence Coaching Center.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: Primary School -->
+            <div class="orbiting-card-wrapper wrapper-4">
+              <div class="orbit-card glass-card o-green" onclick="openEduModal('pri')">
+                <div class="o-card-content">
+                  <h3 class="o-degree"><i class="fas fa-seedling"></i> Primary School</h3>
+                  <span class="o-school">Kalinga Lotus Central Academy</span>
+                  <div class="o-tags-small">
+                    <span>Scout Cadet</span>
+                    <span>Rajya Puraskar</span>
+                    <span>Int. Math Olympiad</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div> <!-- /cards-orbit-ring -->
+        </div> <!-- /universe-system -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== COMMUNITY SECTION ===== -->
+  <section class="section community" id="community">
+    <div class="container">
+      <div class="section-header reveal-up">
+        <span class="section-tag">Involvement</span>
+        <h2 class="section-title">Developer <span class="gradient-text">Community</span></h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="community-grid">
+        <div class="community-card glass-card reveal-up" style="--delay:0.1s">
+          <div class="comm-icon-wrap gdg-color">
+            <i class="fab fa-google"></i>
+          </div>
+          <h3>GDG Member</h3>
+          <p>Active member of the Google Developer Group, participating in workshops, study jams, and tech talks.</p>
+          <div class="comm-badge">Google Developer Group</div>
+        </div>
+        <div class="community-card glass-card reveal-up" style="--delay:0.2s">
+          <div class="comm-icon-wrap cloud-color">
+            <i class="fas fa-cloud-upload-alt"></i>
+          </div>
+          <h3>Cloud Lead</h3>
+          <p>Leading cloud technology initiatives, organizing Google Cloud study groups and mentoring students on cloud
+            platforms.</p>
+          <div class="comm-badge">Google Cloud</div>
+        </div>
+        <div class="community-card glass-card reveal-up" style="--delay:0.3s">
+          <div class="comm-icon-wrap hack-color">
+            <i class="fas fa-code"></i>
+          </div>
+          <h3>Hackathon Competitor</h3>
+          <p>Regular participant in national-level hackathons, building impactful solutions under time constraints with
+            diverse teams.</p>
+          <div class="comm-badge">National Level</div>
+        </div>
+        <div class="community-card glass-card reveal-up" style="--delay:0.4s">
+          <div class="comm-icon-wrap inno-color">
+            <i class="fas fa-lightbulb"></i>
+          </div>
+          <h3>Tech Innovator</h3>
+          <p>Continuously exploring emerging technologies, contributing to open source, and sharing knowledge with the
+            developer community.</p>
+          <div class="comm-badge">Open Source</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== INNOVATION JOURNEY SECTION ===== -->
+  <section class="section journey" id="journey">
+    <div class="container">
+      <div class="section-header reveal-up">
+        <span class="section-tag">Hackathon Moments</span>
+        <h2 class="section-title">Innovation <span class="gradient-text">Journey</span></h2>
+        <div class="section-line"></div>
+        <p class="section-subtitle">Moments, memories, and milestones captured along the way</p>
+      </div>
+      <div class="journey-grid">
+        <div class="journey-item reveal-up" style="--delay:0.05s"><img src="gallery/1754017582808.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.1s"><img src="gallery/1754017610222.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.15s"><img src="gallery/1754018451234.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.2s"><img src="gallery/1754130876504.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.05s"><img src="gallery/1754329424001.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.1s"><img src="gallery/1754329430243.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.15s"><img src="gallery/1757936191976.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.2s"><img src="gallery/1757936192143.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.05s"><img src="gallery/1757936193635.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.1s"><img src="gallery/1757936195542.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.15s"><img src="gallery/1758715844801.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.2s"><img src="gallery/1759133224309.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.05s"><img src="gallery/1759984215495.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.1s"><img src="gallery/1759984220887.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.15s"><img src="gallery/1760197332984.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.2s"><img src="gallery/1760284463183.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.05s"><img src="gallery/1760284464301.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.1s"><img src="gallery/1761407892280.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.15s"><img src="gallery/1761407911114.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.2s"><img src="gallery/1761580970376.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.05s"><img src="gallery/1761580970957.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.1s"><img src="gallery/1762184092505.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.15s"><img src="gallery/1762184185549.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.2s"><img src="gallery/1762184216940.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.05s"><img src="gallery/1763176917587.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.1s"><img src="gallery/1763176922292.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.15s"><img src="gallery/1763301106241.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.2s"><img src="gallery/1766591336949.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.05s"><img src="gallery/1766591340521.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.1s"><img src="gallery/1769856840667.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+        <div class="journey-item reveal-up" style="--delay:0.15s"><img src="gallery/1771557845213.jpg"
+            alt="Journey moment" loading="lazy" />
+          <div class="journey-overlay"><i class="fas fa-expand-alt"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT SECTION ===== -->
+  <section class="section contact holograph-resume-sec" id="contact">
+    <div class="cyber-bg">
+      <div class="tech-grid"></div>
+      <div class="digital-noise"></div>
+      <div class="floating-particles" id="particles-contact"></div>
+    </div>
+
+    <div class="container relative-z">
+      <div class="section-header resume-holo-header reveal-up">
+        <span class="system-label holo-lbl">COMMUNICATION LINK</span>
+        <h2 class="holograph-title">Get In <span class="gradient-text scan-text">Touch</span></h2>
+        <div class="cyber-underline animated-underline"></div>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-info reveal-left">
+          <h3 class="contact-title">Let's build something amazing together ❤️</h3>
+          <p class="contact-intro">
+            Whether you have an innovative idea, need a robust development partner, or just want to have an inspiring
+            tech conversation—I'm always ready to collaborate and create the future.
+          </p>
+          <div class="contact-details">
+            <a href="mailto:pradhansubham024@gmail.com" class="contact-detail-item">
+              <div class="contact-icon-wrap"><i class="fas fa-envelope"></i></div>
+              <div class="contact-text">
+                <span class="contact-label">Email</span>
+                <span class="contact-value">pradhansubham024@gmail.com</span>
+              </div>
+            </a>
+            <a href="tel:+917848049774" class="contact-detail-item">
+              <div class="contact-icon-wrap"><i class="fas fa-phone-alt"></i></div>
+              <div class="contact-text">
+                <span class="contact-label">Phone</span>
+                <span class="contact-value">+91 7848049774</span>
+              </div>
+            </a>
+            <a href="https://www.linkedin.com/in/subham2006?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+              target="_blank" class="contact-detail-item">
+              <div class="contact-icon-wrap"><i class="fab fa-linkedin-in"></i></div>
+              <div class="contact-text">
+                <span class="contact-label">LinkedIn</span>
+                <span class="contact-value">Subham Pradhan</span>
+              </div>
+            </a>
+          </div>
+          <div class="contact-socials">
+            <a href="https://github.com/mrsubham2006" target="_blank" class="c-social-icon" title="GitHub"><i
+                class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/subham2006?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+              target="_blank" class="c-social-icon" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://www.facebook.com/search/top/?q=subham%20pradhan" target="_blank" class="c-social-icon"
+              title="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.instagram.com/mr_subham024?igsh=cjRvNW4wbTdiam9p" target="_blank" class="c-social-icon"
+              title="Instagram"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+        <div class="contact-form-wrap reveal-right">
+          <form class="contact-form glass-card" id="contactForm"
+            action="https://formsubmit.co/ajax/pradhansubham024@gmail.com" method="POST">
+            <!-- Hidden inputs for FormSubmit -->
+            <input type="hidden" name="_subject" value="New Portfolio Connection Request!">
+            <input type="hidden" name="_captcha" value="false">
+            <input type="hidden" name="_template" value="table">
+
+            <div class="form-group">
+              <label for="name">Your Name</label>
+              <div class="form-input-wrap">
+                <i class="fas fa-user"></i>
+                <input type="text" id="name" name="name" placeholder="John Doe" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="mobile">Mobile Number</label>
+              <div class="form-input-wrap">
+                <i class="fas fa-phone-alt"></i>
+                <input type="tel" id="mobile" name="mobile" placeholder="+91 XXXXX XXXXX" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="email">Mail ID</label>
+              <div class="form-input-wrap">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="email" name="email" placeholder="john@example.com" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="designation">Designation</label>
+              <div class="form-input-wrap">
+                <i class="fas fa-briefcase"></i>
+                <input type="text" id="designation" name="designation" placeholder="e.g. HR, Recruiter, Developer"
+                  required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="reason">Why to connect</label>
+              <div class="form-input-wrap textarea-wrap">
+                <i class="fas fa-comment"></i>
+                <textarea id="reason" name="reason" placeholder="I would like to connect regarding..." rows="4"
+                  required></textarea>
+              </div>
+            </div>
+            <button type="submit" class="form-btn" id="submitBtn">
+              <span>Send Message</span>
+              <i class="fas fa-paper-plane"></i>
+            </button>
+            <div class="form-success" id="formSuccess">
+              <i class="fas fa-check-circle"></i>
+              <span>Message sent! I'll get back to you soon.</span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <a href="#home" class="footer-logo">
+          <span class="logo-text">SP</span>
+          <span class="logo-dot"></span>
+        </a>
+        <p class="footer-tagline">Turning ideas into digital reality.</p>
+        <div class="footer-socials">
+          <a href="https://github.com/mrsubham2006" target="_blank" aria-label="GitHub"><i
+              class="fab fa-github"></i></a>
+          <a href="https://www.linkedin.com/in/subham2006?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+            target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="https://www.instagram.com/mr_subham024?igsh=cjRvNW4wbTdiam9p" target="_blank"
+            aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="mailto:pradhansubham024@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="footer-divider"></div>
+      <div class="footer-bottom">
+        <p class="footer-copy">&copy; 2025 Subham Pradhan. All rights reserved.</p>
+        <p class="footer-made">Built with <span class="heart">❤️</span> passion by <strong>Subham Pradhan</strong></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to Top -->
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <!-- Resume PDF Viewer Modal -->
+  <div class="resume-modal-overlay" id="resumeModalOverlay">
+    <div class="resume-modal-box">
+      <div class="resume-modal-header">
+        <div class="resume-modal-title">
+          <i class="fas fa-file-pdf"></i>
+          <span>Subham Pradhan Resume</span>
+        </div>
+        <button class="resume-modal-close" id="resumeModalClose">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="resume-modal-body">
+        <iframe src="subham resume.pdf" id="resumeIframe"></iframe>
+      </div>
+      <div class="resume-modal-footer">
+        <a href="subham resume.pdf" class="btn btn-primary" download>
+          <i class="fas fa-download"></i>
+          <span>Download Now</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Education Detail 3D Modal -->
+  <div class="edu-modal-overlay" id="eduModalOverlay">
+    <div class="edu-modal-content glass-card" id="eduModalContent">
+      <button class="edu-modal-close" id="eduModalClose" aria-label="Close modal"><i class="fas fa-times"></i></button>
+      <div class="edu-modal-body" id="eduModalBody">
+        <!-- Content gets injected dynamically by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- GSAP for Animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/TextPlugin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/MotionPathPlugin.min.js"></script>
+  <script src="intro.js"></script>
+  <script src="app.js"></script>
+
+</body>
+
+</html>
