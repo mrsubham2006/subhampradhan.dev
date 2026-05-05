@@ -166,17 +166,11 @@ class ParticleSystem {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
-    this.particles = [];
     this.resize();
-    this.createParticles();
-    this.mouseX = 0;
-    this.mouseY = 0;
-    window.addEventListener("resize", () => this.resize());
-    document.addEventListener("mousemove", e => {
-      this.mouseX = e.clientX;
-      this.mouseY = e.clientY;
-    });
-    this.animate();
+    if (window.innerWidth > 1024) {
+      this.createParticles();
+      this.animate();
+    }
   }
   resize() {
     this.canvas.width = window.innerWidth;
@@ -272,10 +266,15 @@ function initNavbar() {
   const hamburger = document.getElementById("hamburger");
   const navLinks = document.getElementById("navLinks");
 
-  window.addEventListener("scroll", () => {
-    navbar.classList.toggle("scrolled", window.scrollY > 40);
-    document.getElementById("backToTop").classList.toggle("visible", window.scrollY > 300);
-  });
+  const heroObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      // If hero is NOT intersecting (scrolled past), set navbar to scrolled
+      navbar.classList.toggle("scrolled", !entry.isIntersecting);
+      document.getElementById("backToTop").classList.toggle("visible", !entry.isIntersecting);
+    });
+  }, { threshold: 0.1 });
+  const heroSection = document.getElementById("home");
+  if (heroSection) heroObserver.observe(heroSection);
 
   hamburger.addEventListener("click", () => {
     hamburger.classList.toggle("open");
@@ -289,18 +288,19 @@ function initNavbar() {
     });
   });
 
-  // Active link on scroll
+  // Active link on scroll using IntersectionObserver
   const sections = document.querySelectorAll("section[id]");
-  function onScroll() {
-    let current = "";
-    sections.forEach(s => {
-      if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  const navObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        document.querySelectorAll(".nav-link").forEach(l => {
+          l.classList.toggle("active", l.dataset.section === entry.target.id);
+        });
+      }
     });
-    document.querySelectorAll(".nav-link").forEach(l => {
-      l.classList.toggle("active", l.dataset.section === current);
-    });
-  }
-  window.addEventListener("scroll", onScroll);
+  }, { threshold: 0.3, rootMargin: "-80px 0px -80px 0px" });
+
+  sections.forEach(s => navObserver.observe(s));
 }
 
 // ─── ANIMATED COUNTERS ────────────────────────────────
@@ -608,93 +608,99 @@ function initAbout3D() {
     const moveY = (clientY - centerY) / (rect.height / 2);
 
     // Dynamic 3D rotation based on mouse orientation
-    gsap.to(tiltContainer, {
-      rotationY: moveX * 20, // Max 20deg tilt
-      rotationX: -moveY * 20,
-      duration: 0.8,
-      ease: "power2.out"
-    });
-
-    // Parallax for floating panels
-    document.querySelectorAll('.floating-panel').forEach((panel, i) => {
-      const depth = (i + 1) * 10;
-      gsap.to(panel, {
-        x: moveX * depth,
-        y: moveY * depth,
-        duration: 1,
-        ease: "power1.out"
-      });
-    });
-  });
-
-  // 3. Achievement Cards Tilt
-  document.querySelectorAll('.achieve-h-card').forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-
-      const rotateX = -(y - centerY) / 8;
-      const rotateY = (x - centerX) / 8;
-
-      gsap.to(card, {
-        rotationX: rotateX,
-        rotationY: rotateY,
-        scale: 1.05,
-        duration: 0.5,
-        ease: "power2.out",
-        overwrite: true
-      });
-    });
-
-    card.addEventListener('mouseleave', () => {
-      gsap.to(card, {
-        rotationX: 0,
-        rotationY: 0,
-        scale: 1,
+    if (window.innerWidth > 1024) {
+      gsap.to(tiltContainer, {
+        rotationY: moveX * 20, // Max 20deg tilt
+        rotationX: -moveY * 20,
         duration: 0.8,
         ease: "power2.out"
       });
-    });
+
+      // Parallax for floating panels
+      document.querySelectorAll('.floating-panel').forEach((panel, i) => {
+        const depth = (i + 1) * 10;
+        gsap.to(panel, {
+          x: moveX * depth,
+          y: moveY * depth,
+          duration: 1,
+          ease: "power1.out"
+        });
+      });
+    }
   });
+
+  // 3. Achievement Cards Tilt
+  if (window.innerWidth > 1024) {
+    document.querySelectorAll('.achieve-h-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+
+        const rotateX = -(y - centerY) / 8;
+        const rotateY = (x - centerX) / 8;
+
+        gsap.to(card, {
+          rotationX: rotateX,
+          rotationY: rotateY,
+          scale: 1.05,
+          duration: 0.5,
+          ease: "power2.out",
+          overwrite: true
+        });
+      });
+
+      card.addEventListener('mouseleave', () => {
+        gsap.to(card, {
+          rotationX: 0,
+          rotationY: 0,
+          scale: 1,
+          duration: 0.8,
+          ease: "power2.out"
+        });
+      });
+    });
+  }
 
   // 4. Holo List Items & Hero List Tilt
-  document.querySelectorAll('.holo-list-item, .hero-roles-list li, .achieve-row').forEach(item => {
-    item.addEventListener('mousemove', (e) => {
-      const rect = item.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+  if (window.innerWidth > 1024) {
+    document.querySelectorAll('.holo-list-item, .hero-roles-list li, .achieve-row').forEach(item => {
+      item.addEventListener('mousemove', (e) => {
+        const rect = item.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
 
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
 
-      // Subtle tilt for list items
-      const rotateX = -(y - centerY) / 10;
-      const rotateY = (x - centerX) / 40;
+        // Subtle tilt for list items
+        const rotateX = -(y - centerY) / 10;
+        const rotateY = (x - centerX) / 40;
 
-      gsap.to(item, {
-        rotationX: rotateX,
-        rotationY: rotateY,
-        scale: 1.02,
-        duration: 0.4,
-        ease: "power2.out",
-        overwrite: true
+        gsap.to(item, {
+          rotationX: rotateX,
+          rotationY: rotateY,
+          scale: 1.02,
+          duration: 0.4,
+          ease: "power2.out",
+          overwrite: true
+        });
+      });
+
+      item.addEventListener('mouseleave', () => {
+        gsap.to(item, {
+          rotationX: 0,
+          rotationY: 0,
+          scale: 1,
+          duration: 0.6,
+          ease: "power2.out"
+        });
       });
     });
-
-    item.addEventListener('mouseleave', () => {
-      gsap.to(item, {
-        rotationX: 0,
-        rotationY: 0,
-        scale: 1,
-        duration: 0.6,
-        ease: "power2.out"
-      });
-    });
-  });
+  }
 
   // Reset on mouse leave
   aboutSection.addEventListener('mouseleave', () => {
