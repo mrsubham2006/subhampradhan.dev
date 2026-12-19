@@ -165,7 +165,6 @@ body::before {
   background-position: center center;
   z-index: -1;
   pointer-events: none;
-  animation: gridMove 20s linear infinite;
 }
 
 @keyframes gridMove {
@@ -300,7 +299,6 @@ body::before {
     0 0 15px rgba(0, 245, 255, 0.6);
   font-style: italic;
   display: inline-block;
-  animation: logoHologram 4s infinite alternate ease-in-out;
 }
 
 @keyframes logoHologram {
@@ -336,7 +334,6 @@ body::before {
   border-radius: 3px;
   box-shadow: 0 0 15px var(--neon-cyan), 0 0 30px var(--neon-cyan);
   display: inline-block;
-  animation: pulseRotate 3s infinite linear;
 }
 
 @keyframes pulseRotate {
@@ -540,14 +537,8 @@ body::before {
 }
 
 .cyber-id-card:hover {
-  transform: translateY(-8px) scale(1.02);
   border-color: var(--border-hover);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 60px rgba(0, 245, 255, 0.2);
-}
-
-.cyber-id-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 40px rgba(0, 245, 255, 0.25);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 35px rgba(0, 245, 255, 0.25);
 }
 
 .cyber-corner {
@@ -659,16 +650,7 @@ body::before {
 }
 
 .cyber-scanline {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to bottom, rgba(0, 245, 255, 0) 0%, rgba(0, 245, 255, 0.15) 50%, rgba(0, 245, 255, 0) 100%);
-  background-size: 100% 8px;
-  animation: scanline 5s linear infinite;
-  pointer-events: none;
-  opacity: 0.5;
+  display: none;
 }
 
 @keyframes scanline {
@@ -706,7 +688,6 @@ body::before {
   background: var(--neon-cyan);
   border-radius: 50%;
   box-shadow: 0 0 8px var(--neon-cyan);
-  animation: pulse 2s infinite;
 }
 
 /* --- RIGHT: Information & Stats --- */
@@ -737,7 +718,7 @@ body::before {
   position: relative;
   overflow: hidden;
   transform-style: preserve-3d;
-  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
 }
 
 .hero-roles-list li::before {
@@ -754,7 +735,6 @@ body::before {
 }
 
 .hero-roles-list li:hover {
-  transform: translateX(10px) translateY(-2px) translateZ(15px);
   color: var(--text-primary);
   background: rgba(0, 245, 255, 0.05);
   border-color: rgba(0, 245, 255, 0.3);
@@ -777,12 +757,11 @@ body::before {
   background: rgba(0, 245, 255, 0.08);
   border-radius: 4px;
   text-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  transition: box-shadow 0.3s ease, color 0.3s ease;
   z-index: 2;
 }
 
 .hero-roles-list li:hover i {
-  transform: scale(1.15) rotate(10deg);
   box-shadow: 0 0 15px var(--neon-cyan);
   color: #fff;
   text-shadow: 0 0 10px var(--neon-cyan);
@@ -808,7 +787,7 @@ body::before {
   border-radius: 4px;
   overflow: hidden;
   transform-style: preserve-3d;
-  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
 }
 
 .achieve-row::before {
@@ -820,13 +799,12 @@ body::before {
   width: 3px;
   background: var(--electric);
   box-shadow: 0 0 10px var(--electric);
-  transition: width 0.4s ease;
+  transition: width 0.3s ease;
   z-index: 1;
 }
 
 .achieve-row:hover {
   background: rgba(0, 209, 255, 0.08);
-  transform: translateX(10px) translateY(-3px) translateZ(15px);
   border-color: rgba(0, 209, 255, 0.5);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(0, 209, 255, 0.15), 0 0 25px rgba(0, 209, 255, 0.3);
 }
@@ -839,12 +817,11 @@ body::before {
 .achieve-icon {
   color: var(--electric);
   font-size: 1.25rem;
-  transition: transform 0.4s ease, filter 0.4s ease;
+  transition: filter 0.3s ease, color 0.3s ease;
   z-index: 2;
 }
 
 .achieve-row:hover .achieve-icon {
-  transform: scale(1.2) rotate(-10deg);
   filter: drop-shadow(0 0 8px var(--electric));
   color: #fff;
 }
@@ -1016,7 +993,6 @@ body::before {
     height: 50px;
     background: linear-gradient(to bottom, var(--neon-cyan), transparent);
     border-radius: 2px;
-    animation: scrollPulse 2s ease-in-out infinite;
   }
 
   .hero-scroll-indicator span {
@@ -1054,7 +1030,6 @@ body::before {
     linear-gradient(90deg, rgba(0, 245, 255, 0.05) 1px, transparent 1px);
   background-size: 60px 60px;
   mask-image: radial-gradient(circle at 50% 50%, black, transparent 90%);
-  animation: gridMove 20s linear infinite;
 }
 
 @keyframes gridMove {
@@ -1152,7 +1127,6 @@ body::before {
   width: 320px;
   height: 320px;
   border-style: dashed;
-  animation: rotateCW 15s linear infinite;
 }
 
 .ring-l2 {
@@ -1160,14 +1134,12 @@ body::before {
   height: 360px;
   border-color: var(--neon-purple);
   border-width: 2px;
-  animation: rotateCCW 20s linear infinite;
 }
 
 .ring-l3 {
   width: 400px;
   height: 400px;
   border-style: dotted;
-  animation: rotateCW 10s linear infinite;
 }
 
 .ring-l4 {
@@ -1175,7 +1147,6 @@ body::before {
   height: 280px;
   border-color: var(--neon-gold);
   opacity: 0.6;
-  animation: rotateCCW 12s linear infinite;
 }
 
 @keyframes rotateCW {
@@ -1210,7 +1181,6 @@ body::before {
   background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
   box-shadow: 0 0 40px rgba(0, 245, 255, 0.4);
   overflow: hidden;
-  animation: floatProfile 4s infinite alternate ease-in-out;
 }
 
 .hologram-img {
@@ -1223,13 +1193,7 @@ body::before {
 }
 
 .hologram-flicker {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(rgba(0, 245, 255, 0.1) 50%, transparent 50%);
-  background-size: 100% 4px;
-  pointer-events: none;
-  animation: flickerLines 0.2s infinite linear;
-  opacity: 0.2;
+  display: none;
 }
 
 @keyframes flickerLines {
@@ -1390,7 +1354,6 @@ body::before {
       transparent 50%,
       var(--neon-purple),
       transparent 70%);
-  animation: rotateBorder 6s linear infinite;
   z-index: -1;
   opacity: 0.4;
 }
@@ -1414,7 +1377,6 @@ body::before {
   height: 10px;
   border-radius: 50%;
   background: var(--neon-cyan);
-  animation: dotBlink 1.5s infinite;
   box-shadow: 0 0 10px var(--neon-cyan);
 }
 
@@ -1516,7 +1478,7 @@ body::before {
   gap: 15px;
   background: rgba(10, 15, 30, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
   border-radius: 12px;
 }
 
@@ -1539,15 +1501,14 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  transform-style: preserve-3d;
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.05);
   /* Base border */
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-/* Animated Gradient Border Overlay */
+/* Static Gradient Border Overlay */
 .achieve-h-card::before {
   content: '';
   position: absolute;
@@ -1556,7 +1517,6 @@ body::before {
       transparent,
       var(--card-accent, var(--neon-cyan)),
       transparent 30%);
-  animation: rotateBorder 4s linear infinite;
   opacity: 0;
   transition: opacity 0.3s ease;
   z-index: -1;
@@ -1574,7 +1534,6 @@ body::before {
 }
 
 .achieve-h-card:hover {
-  transform: translateY(-15px) rotateX(15deg) rotateY(10deg);
   background: rgba(var(--card-accent-rgb, 0, 245, 255), 0.1);
   border-color: var(--card-accent, var(--neon-cyan));
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(var(--card-accent-rgb, 0, 245, 255), 0.2);
@@ -1620,7 +1579,7 @@ body::before {
 }
 
 .achieve-h-card:hover .h-card-inner i {
-  transform: scale(1.1) translateZ(20px);
+  filter: drop-shadow(0 0 20px var(--card-accent, var(--neon-gold)));
 }
 
 .h-card-inner span {
@@ -1862,42 +1821,35 @@ body::before {
 
 .cert-card:hover {
   border-color: var(--neon-blue);
-  transform: translateY(-6px);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(0, 180, 255, 0.2);
 }
 
 /* ===================== SCROLL REVEALS ===================== */
 .reveal-up {
   opacity: 0;
-  transform: translateY(30px) scale(0.95);
-  transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: opacity 0.45s ease;
 }
 
 .reveal-up.active {
   opacity: 1;
-  transform: translateY(0) scale(1);
 }
 
 .reveal-left {
   opacity: 0;
-  transform: translateX(-40px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  transition: opacity 0.45s ease;
 }
 
 .reveal-left.active {
   opacity: 1;
-  transform: translateX(0);
 }
 
 .reveal-right {
   opacity: 0;
-  transform: translateX(40px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  transition: opacity 0.45s ease;
 }
 
 .reveal-right.active {
   opacity: 1;
-  transform: translateX(0);
 }
 
 .cert-preview {
@@ -1919,7 +1871,7 @@ body::before {
 }
 
 .cert-card:hover .cert-preview img {
-  transform: scale(1.05);
+  filter: brightness(1.06);
 }
 
 .cert-preview-overlay {
@@ -2003,13 +1955,12 @@ body::before {
   background: var(--bg-secondary);
   border: 1px solid var(--border-hover);
   border-radius: var(--radius-lg);
-  max-width: 800px;
+  max-width: 1000px;
   width: 100%;
-  max-height: 90vh;
+  max-height: 92vh;
   overflow: auto;
   position: relative;
   box-shadow: 0 0 60px rgba(0, 180, 255, 0.2);
-  animation: modalIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .modal-close {
@@ -2042,10 +1993,15 @@ body::before {
 }
 
 .modal-cert-img {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 20px;
   border-radius: var(--radius);
-  margin-bottom: 20px;
   border: 1px solid var(--border);
+  background: #000;
 }
 
 .modal-cert-info h3 {
@@ -2129,12 +2085,12 @@ body::before {
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 25px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 215, 0, 0.15);
-  transform: scale(0.85) translateY(40px);
-  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 .resume-modal-overlay.open .resume-modal-box {
-  transform: scale(1) translateY(0);
+  opacity: 1;
 }
 
 .resume-modal-header {
@@ -2178,8 +2134,23 @@ body::before {
 
 .resume-modal-body {
   flex: 1;
-  background: #000;
+  background: #0a0d17;
   position: relative;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 24px;
+}
+
+.resume-preview-img {
+  width: 100%;
+  max-width: 820px;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
 }
 
 .resume-modal-body iframe {
@@ -2358,7 +2329,6 @@ body::before {
   height: 250px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(0, 180, 255, 0.3) 0%, transparent 70%);
-  animation: pulseCore 4s infinite alternate;
   z-index: -1;
   transform: rotateX(60deg);
 }
@@ -2368,7 +2338,6 @@ body::before {
   width: 140px;
   height: 90px;
   transform-style: preserve-3d;
-  animation: floatBook 6s ease-in-out infinite;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2399,14 +2368,12 @@ body::before {
   transform-origin: right center;
   transform: rotateY(-20deg);
   border-radius: 8px 2px 2px 8px;
-  animation: flipLeft 8s infinite alternate ease-in-out;
 }
 
 .page-right {
   right: 0;
   transform-origin: left center;
   transform: rotateY(20deg);
-  animation: flipRight 8s infinite alternate ease-in-out;
 }
 
 .book-spine {
@@ -2475,7 +2442,6 @@ body::before {
   border: 1px dashed rgba(255, 255, 255, 0.15);
   transform: translate(-50%, -50%);
   transform-style: preserve-3d;
-  animation: galaxySpin 60s linear infinite;
   z-index: 5;
   box-shadow: 0 0 40px rgba(0, 180, 255, 0.05) inset, 0 0 40px rgba(0, 180, 255, 0.05);
 }
@@ -2518,21 +2484,21 @@ body::before {
   height: 0;
 }
 
-/* Place each wrapper on the perimeter using translate and then counter-rotate */
+/* Place each wrapper statically on the perimeter */
 .wrapper-1 {
-  animation: counterPos1 60s linear infinite;
+  transform: translate(0, -275px) rotateX(-60deg);
 }
 
 .wrapper-2 {
-  animation: counterPos2 60s linear infinite;
+  transform: translate(275px, 0) rotateX(-60deg);
 }
 
 .wrapper-3 {
-  animation: counterPos3 60s linear infinite;
+  transform: translate(0, 275px) rotateX(-60deg);
 }
 
 .wrapper-4 {
-  animation: counterPos4 60s linear infinite;
+  transform: translate(-275px, 0) rotateX(-60deg);
 }
 
 @keyframes counterPos1 {
@@ -2589,7 +2555,7 @@ body::before {
   border-radius: var(--radius-lg);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
   z-index: 10;
 }
@@ -2616,9 +2582,8 @@ body::before {
 }
 
 .orbiting-card-wrapper:hover .orbit-card {
-  transform: translateZ(50px) scale(1.15);
   z-index: 100;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(255, 255, 255, 0.2);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 255, 255, 0.2);
   border-color: #fff;
 }
 
@@ -2950,7 +2915,7 @@ body::before {
   border: 1px solid rgba(255, 255, 255, 0.03);
   overflow: hidden;
   transform-style: preserve-3d;
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
   cursor: crosshair;
 }
 
@@ -3016,7 +2981,6 @@ body::before {
 }
 
 .holo-list-item:hover .holo-item-icon {
-  transform: scale(1.1) rotate(15deg) translateZ(30px);
   box-shadow: 0 0 25px var(--card-accent, var(--neon-cyan));
   border-color: var(--card-accent, var(--neon-cyan));
   color: #fff;
@@ -3305,7 +3269,7 @@ body::before {
   border: 1px solid rgba(0, 245, 255, 0.15);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
   border-radius: var(--radius-lg);
-  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.5s ease, border-color 0.5s ease;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .contact-form:hover {
@@ -3510,7 +3474,6 @@ body::before {
 }
 
 .heart {
-  animation: heartBeat 1.5s ease-in-out infinite;
   display: inline-block;
 }
 
@@ -3884,9 +3847,7 @@ body::before {
 }
 
 .cert-card:hover .cert-real-img {
-  transform: scale(1.08);
-  /* slight zoom on hover */
-  filter: brightness(1.1);
+  filter: brightness(1.06);
 }
 
 .cert-desc-line {
@@ -3912,6 +3873,7 @@ body::before {
 .journey-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-auto-flow: dense;
   gap: 20px;
   padding-top: 2rem;
 }
@@ -3924,44 +3886,57 @@ body::before {
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
   background: var(--bg-card);
   border: 1px solid rgba(0, 180, 255, 0.15);
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.4s, box-shadow 0.4s;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
+}
+
+.journey-item.journey-wide {
+  grid-column: span 2;
+  aspect-ratio: 2 / 1;
 }
 
 .journey-item img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.4s;
-  filter: brightness(0.9) contrast(1.05);
+  object-position: center;
+  transition: filter 0.3s ease;
+  filter: brightness(0.98) contrast(1.03);
   display: block;
+}
+
+.journey-item.journey-portrait img {
+  object-position: center 20%;
+}
+
+.journey-item.journey-contain img {
+  object-fit: contain;
+  background: #0d2b1d;
 }
 
 .journey-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(0, 180, 255, 0.5) 0%, rgba(155, 93, 229, 0.3) 100%);
+  background: linear-gradient(135deg, rgba(0, 180, 255, 0.4) 0%, rgba(155, 93, 229, 0.25) 100%);
   opacity: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2.5rem;
   color: #fff;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.3s ease;
   pointer-events: none;
   z-index: 2;
 }
 
 .journey-item:hover {
-  transform: translateY(-8px) scale(1.03);
   border-color: var(--neon-cyan);
-  box-shadow: 0 12px 30px rgba(0, 180, 255, 0.35), 0 0 20px rgba(0, 180, 255, 0.25) inset;
+  box-shadow: 0 12px 30px rgba(0, 180, 255, 0.3), 0 0 16px rgba(0, 180, 255, 0.2) inset;
   z-index: 10;
 }
 
 .journey-item:hover img {
-  transform: scale(1.15);
-  filter: brightness(1.1) contrast(1.1);
+  filter: brightness(1.06) contrast(1.05);
 }
 
 .journey-item:hover .journey-overlay {
@@ -3982,6 +3957,11 @@ body::before {
 
   .journey-grid .journey-item:nth-child(even) {
     grid-row: span 1;
+  }
+
+  .journey-item.journey-wide {
+    grid-column: span 1;
+    aspect-ratio: 16 / 9;
   }
 }
 
@@ -4345,16 +4325,14 @@ body::before {
   border-radius: var(--radius-lg);
   padding: 40px;
   position: relative;
-  transform: translateZ(-1000px) rotateY(720deg) rotateZ(180deg) scale(0);
   opacity: 0;
-  transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  transition: opacity 0.25s ease;
   box-shadow: 0 0 50px rgba(0, 180, 255, 0.3), inset 0 0 30px rgba(0, 0, 0, 0.8);
 }
 
 .edu-modal-overlay.open .edu-modal-content {
-  transform: translateZ(0) rotateY(0) rotateZ(0) scale(1);
   opacity: 1;
-  transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 0.25s ease;
 }
 
 .edu-modal-close {
@@ -4525,7 +4503,6 @@ body::before {
   -webkit-background-clip: text;
   background-clip: text;
   background-size: 200% auto;
-  animation: shineText 4s linear infinite;
 }
 
 @keyframes shineText {
@@ -4541,7 +4518,6 @@ body::before {
   margin: 0 auto;
   border-radius: 2px;
   box-shadow: 0 0 15px var(--neon-cyan);
-  animation: scanningLine 2s infinite alternate;
 }
 
 @keyframes scanningLine {
@@ -4570,8 +4546,7 @@ body::before {
   border-radius: 50%;
   filter: blur(40px);
   z-index: 0;
-  opacity: 0.5;
-  animation: floatOrb 8s infinite alternate ease-in-out;
+  opacity: 0.4;
 }
 
 .orb-1 {
@@ -4620,8 +4595,7 @@ body::before {
   transform-style: preserve-3d;
   z-index: 2;
   overflow: hidden;
-  transition: box-shadow 0.4s ease, border-color 0.4s ease;
-  animation: floatCard 6s infinite alternate ease-in-out;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 @keyframes floatCard {
@@ -4637,19 +4611,10 @@ body::before {
 .hologram-glass-card:hover {
   border-color: var(--neon-cyan);
   box-shadow: 0 0 60px rgba(0, 245, 255, 0.2), inset 0 0 50px rgba(0, 245, 255, 0.1);
-  animation-play-state: paused;
 }
 
 .hologram-border-sweep {
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transform: skewX(-30deg);
-  animation: sweepBorder 4s infinite linear;
-  pointer-events: none;
+  display: none;
 }
 
 @keyframes sweepBorder {
@@ -4690,14 +4655,7 @@ body::before {
 }
 
 .doc-scanner-line {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: #fff;
-  box-shadow: 0 0 10px #fff, 0 0 20px var(--neon-cyan);
-  animation: docScan 2s infinite ease-in-out alternate;
+  display: none;
 }
 
 @keyframes docScan {
@@ -4718,7 +4676,6 @@ body::before {
   height: 100%;
   border-radius: 15px;
   box-shadow: inset 0 0 30px var(--neon-cyan);
-  animation: pulseInner 2s infinite alternate;
 }
 
 @keyframes pulseInner {
@@ -4774,7 +4731,7 @@ body::before {
   display: flex;
   align-items: center;
   gap: 12px;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
   cursor: crosshair;
 }
 

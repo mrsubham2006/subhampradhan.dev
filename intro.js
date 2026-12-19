@@ -54,42 +54,34 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // 1. Digital Spark (0-1s)
+    // 1. Calm dark background start
     tl.to({}, { duration: 0.1, onStart: () => playTone(150, "sine", 0.5) });
-    // Spark animation handled by CSS/Particle logic if any, otherwise just a flash
-    tl.fromTo(introOverlay, { backgroundColor: "#fff" }, { backgroundColor: "#03060f", duration: 0.4, ease: "power4.out" });
 
-    // 2. Innovation Formation (1-2s)
+    // 2. Innovation Formation (fade only)
     tl.to({}, {
         duration: 1,
         onStart: () => {
             activatePhase(coreWrap);
             playTone(300, "triangle", 1, 0.03);
-            gsap.from(".intro-welcome", { y: 20, opacity: 0, duration: 0.5 });
-            gsap.from(".intro-name", { scale: 0.8, opacity: 0, duration: 0.6, delay: 0.2 });
         }
     });
 
-    // 3. Identity Reveal (2-3s)
+    // 3. Identity Reveal (fade only)
     tl.to({}, {
         duration: 1,
         onStart: () => {
             activatePhase(identityWrap);
             playTone(400, "sine", 0.5, 0.04);
-            gsap.from(".holo-scan-box", { rotationY: 45, opacity: 0, duration: 0.5 });
-            gsap.from(".intro-identity-tag", { y: 10, opacity: 0, duration: 0.4, delay: 0.3 });
         }
     });
 
-    // 4. Portal Transition (3-4s)
+    // 4. Portal Transition (calm fade out)
     tl.to({}, {
-        duration: 1,
+        duration: 0.8,
         onStart: () => {
             activatePhase(portalWrap);
-            playTone(600, "sine", 1.5, 0.08);
-            gsap.from(".portal-rings", { scale: 0.5, opacity: 0, duration: 0.5 });
-            // Final Zoom start
-            gsap.to(".intro-content-wrap", { scale: 3, opacity: 0, duration: 1.2, delay: 0.5, ease: "power4.in" });
+            playTone(600, "sine", 1.0, 0.05);
+            gsap.to(".intro-content-wrap", { opacity: 0, duration: 0.6, delay: 0.2, ease: "power2.out" });
         }
     });
 

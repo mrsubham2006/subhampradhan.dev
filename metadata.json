@@ -1,0 +1,10 @@
+{
+  "name": "Subham Pradhan | Portfolio",
+  "description": "Portfolio of Subham Pradhan - MERN Stack Developer, Hackathon Finalist, and B.Tech CSE student at Gandhi Institute for Education and Technology.",
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ],
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

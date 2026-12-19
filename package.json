@@ -1,0 +1,27 @@
+{
+  "name": "subhampradhan-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolio of Subham Pradhan — MERN Stack Developer, Hackathon Finalist, and B.Tech CSE student.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "vite build && tsc --noEmit && node --check server.js && node --check server/subhamProfile.js && node --check server/websiteExtractor.js && node --check app.js && node --check intro.js",
+    "lint": "tsc --noEmit && node --check server.js && node --check server/subhamProfile.js && node --check server/websiteExtractor.js && node --check app.js && node --check intro.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "express": "^5.3.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "ws": "^8.23.4"
+  }
+}

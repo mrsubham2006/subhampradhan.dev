@@ -76,7 +76,6 @@
     border-radius: 50%;
     background: radial-gradient(circle, var(--neon-blue) 0%, transparent 70%);
     box-shadow: 0 0 40px var(--neon-blue), inset 0 0 40px var(--neon-blue);
-    animation: corePulse 1.5s infinite alternate ease-in-out;
 }
 
 @keyframes corePulse {
@@ -99,7 +98,6 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    animation: coreRotate 8s linear infinite;
 }
 
 .core-tech-icons i {
@@ -173,15 +171,7 @@
 }
 
 .scan-line {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 4px;
-    background: var(--neon-cyan);
-    box-shadow: 0 0 15px var(--neon-cyan);
-    z-index: 2;
-    animation: scanMove 2s infinite linear;
+    display: none;
 }
 
 @keyframes scanMove {
@@ -225,7 +215,6 @@
     border: 2px solid var(--neon-blue);
     position: relative;
     box-shadow: 0 0 50px var(--neon-blue), inset 0 0 50px var(--neon-blue);
-    animation: portalPulse 2s infinite alternate ease-in-out;
 }
 
 @keyframes portalPulse {
@@ -246,7 +235,7 @@
     letter-spacing: 4px;
     font-weight: 700;
     text-transform: uppercase;
-    animation: glowText 1s infinite alternate;
+    text-shadow: 0 0 16px var(--neon-blue);
 }
 
 @keyframes glowText {

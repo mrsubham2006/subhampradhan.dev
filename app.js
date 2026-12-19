@@ -8,6 +8,20 @@
 
 const CERTIFICATES = [
   {
+    title: "HackForge 2.0 — 2nd Runners-Up",
+    org: "RCM Global BSchool (Brahmastra 2026)",
+    date: "April 2026",
+    img: "/assets/aistudio/image_cf984957.png",
+    desc: "Certificate of Achievement for securing 2nd Runners-Up in HackForge 2.0 at National Annual Fest Brahmastra-2026, Regional College of Management."
+  },
+  {
+    title: "InnovateX 5.0 — Certificate of Co-ordinator",
+    org: "GIET Baniatangi (Outreach Lead)",
+    date: "March 2026",
+    img: "/assets/aistudio/image_c7368f45_upright.png",
+    desc: "Awarded for exemplary coordination and organizational support as Outreach Lead during INNOVATE X 5.0 — 30-hour National Hackathon at GIET."
+  },
+  {
     title: "Google Developer Program",
     org: "Google Cloud Next '25",
     date: "2025",
@@ -166,11 +180,9 @@ class ParticleSystem {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
+    this.particles = [];
     this.resize();
-    if (window.innerWidth > 1024) {
-      this.createParticles();
-      this.animate();
-    }
+    // Static background: particle motion disabled to eliminate jitter/movement
   }
   resize() {
     this.canvas.width = window.innerWidth;
@@ -337,15 +349,7 @@ function initScrollReveal() {
     observer.observe(el);
   });
 
-  // Advanced Parallax for Hero Image
-  const heroImg = document.querySelector('.hero-image-wrap');
-  if (heroImg) {
-    document.addEventListener('mousemove', (e) => {
-      const x = (window.innerWidth / 2 - e.pageX) / 25;
-      const y = (window.innerHeight / 2 - e.pageY) / 25;
-      heroImg.style.transform = `translateY(-20px) perspective(1000px) rotateY(${x}deg) rotateX(${y}deg)`;
-    });
-  }
+  // Hero mousemove parallax disabled to prevent shaking/tilting
 
   // Skill bars need a dedicated observer
   const skillObserver = new IntersectionObserver(entries => {
@@ -421,10 +425,10 @@ function renderCertificates() {
       if (img) {
         modalImg.style.display = "block";
         modalImg.src = img.src;
-        modalImg.alt = "My Journey";
-        modalTitle.textContent = "Life Beyond Code";
-        modalOrg.textContent = "Gallery Moment";
-        modalDate.textContent = "";
+        modalImg.alt = img.alt || "My Journey";
+        modalTitle.textContent = item.dataset.title || "Life Beyond Code";
+        modalOrg.textContent = item.dataset.subtitle || "Gallery Moment";
+        modalDate.textContent = item.dataset.date || "";
         modal.classList.add("open");
         document.body.style.overflow = "hidden";
       }
@@ -589,164 +593,8 @@ function initBackToTop() {
 // ─── ABOUT 3D HOLOGRAPHIC LOGIC ───────────────────────
 
 function initAbout3D() {
-  const aboutSection = document.querySelector('.about-3d');
-  const tiltContainer = document.querySelector('.hologram-tilt-container');
-  const particlesContainer = document.getElementById('particles-about');
-
-  if (!aboutSection || !tiltContainer) return;
-
-  // 1. Mouse Tilt Interaction
-  aboutSection.addEventListener('mousemove', (e) => {
-    const { clientX, clientY } = e;
-    const rect = aboutSection.getBoundingClientRect();
-
-    // Calculate mouse position relative to section center
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    const moveX = (clientX - centerX) / (rect.width / 2);
-    const moveY = (clientY - centerY) / (rect.height / 2);
-
-    // Dynamic 3D rotation based on mouse orientation
-    if (window.innerWidth > 1024) {
-      gsap.to(tiltContainer, {
-        rotationY: moveX * 20, // Max 20deg tilt
-        rotationX: -moveY * 20,
-        duration: 0.8,
-        ease: "power2.out"
-      });
-
-      // Parallax for floating panels
-      document.querySelectorAll('.floating-panel').forEach((panel, i) => {
-        const depth = (i + 1) * 10;
-        gsap.to(panel, {
-          x: moveX * depth,
-          y: moveY * depth,
-          duration: 1,
-          ease: "power1.out"
-        });
-      });
-    }
-  });
-
-  // 3. Achievement Cards Tilt
-  if (window.innerWidth > 1024) {
-    document.querySelectorAll('.achieve-h-card').forEach(card => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-
-        const rotateX = -(y - centerY) / 8;
-        const rotateY = (x - centerX) / 8;
-
-        gsap.to(card, {
-          rotationX: rotateX,
-          rotationY: rotateY,
-          scale: 1.05,
-          duration: 0.5,
-          ease: "power2.out",
-          overwrite: true
-        });
-      });
-
-      card.addEventListener('mouseleave', () => {
-        gsap.to(card, {
-          rotationX: 0,
-          rotationY: 0,
-          scale: 1,
-          duration: 0.8,
-          ease: "power2.out"
-        });
-      });
-    });
-  }
-
-  // 4. Holo List Items & Hero List Tilt
-  if (window.innerWidth > 1024) {
-    document.querySelectorAll('.holo-list-item, .hero-roles-list li, .achieve-row').forEach(item => {
-      item.addEventListener('mousemove', (e) => {
-        const rect = item.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-
-        // Subtle tilt for list items
-        const rotateX = -(y - centerY) / 10;
-        const rotateY = (x - centerX) / 40;
-
-        gsap.to(item, {
-          rotationX: rotateX,
-          rotationY: rotateY,
-          scale: 1.02,
-          duration: 0.4,
-          ease: "power2.out",
-          overwrite: true
-        });
-      });
-
-      item.addEventListener('mouseleave', () => {
-        gsap.to(item, {
-          rotationX: 0,
-          rotationY: 0,
-          scale: 1,
-          duration: 0.6,
-          ease: "power2.out"
-        });
-      });
-    });
-  }
-
-  // Reset on mouse leave
-  aboutSection.addEventListener('mouseleave', () => {
-    gsap.to(tiltContainer, { rotationY: 0, rotationX: 0, duration: 1.5, ease: "elastic.out(1, 0.5)" });
-    document.querySelectorAll('.floating-panel').forEach(panel => {
-      gsap.to(panel, { x: 0, y: 0, duration: 1.5, ease: "elastic.out(1, 0.5)" });
-    });
-  });
-
-  // 2. Technical Particle Generation
-  if (particlesContainer) {
-    const count = 40;
-    for (let i = 0; i < count; i++) {
-      const p = document.createElement('div');
-      p.className = 'tech-dot';
-      const size = Math.random() * 3 + 1;
-      const x = Math.random() * 100;
-      const y = Math.random() * 100;
-      const dur = 10 + Math.random() * 20;
-
-      Object.assign(p.style, {
-        position: 'absolute',
-        width: `${size}px`,
-        height: `${size}px`,
-        left: `${x}%`,
-        top: `${y}%`,
-        background: i % 2 === 0 ? 'var(--neon-cyan)' : 'var(--neon-purple)',
-        borderRadius: '50%',
-        opacity: Math.random() * 0.4 + 0.1,
-        boxShadow: `0 0 10px ${i % 2 === 0 ? 'var(--neon-cyan)' : 'var(--neon-purple)'}`
-      });
-
-      particlesContainer.appendChild(p);
-
-      // Simple CSS-less animation for better control
-      gsap.to(p, {
-        y: "-=100",
-        x: `+=${(Math.random() - 0.5) * 50}`,
-        opacity: 0,
-        duration: dur,
-        repeat: -1,
-        ease: "none",
-        delay: Math.random() * -20
-      });
-    }
-  }
+  // 3D mousemove tilt, parallax, elastic bounce, and drifting particles disabled
+  // to keep the website completely steady without shaking or jitter.
 }
 
 // Attach all to DOMContentLoaded
@@ -903,147 +751,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // --- Cinematic Enhancements (Stardust) ---
-  const stardustContainer = document.getElementById("stardust");
-  if (stardustContainer) {
-    const particleCount = 50;
-    for (let i = 0; i < particleCount; i++) {
-      const dot = document.createElement("div");
-      dot.className = "stardust-particle";
-      const size = Math.random() * 3 + 1;
-      const posX = Math.random() * 100;
-      const posY = Math.random() * 100;
-      const delay = Math.random() * 10;
-      const duration = 15 + Math.random() * 20;
-
-      gsap.set(dot, {
-        width: size,
-        height: size,
-        left: `${posX}%`,
-        top: `${posY}%`,
-        opacity: 0
-      });
-      stardustContainer.appendChild(dot);
-
-      gsap.to(dot, {
-        y: -150 - Math.random() * 100,
-        opacity: Math.random() * 0.6 + 0.2,
-        duration: duration,
-        repeat: -1,
-        delay: delay,
-        ease: "none",
-        onRepeat: () => {
-          gsap.set(dot, { y: 150 + Math.random() * 50, x: (Math.random() - 0.5) * 100 });
-        }
-      });
-    }
-  }
-
-  // --- 3D Name Parallax ---
-  const megaName = document.querySelector(".hero-massive-name");
-  if (megaName) {
-    window.addEventListener("mousemove", (e) => {
-      const { clientX, clientY } = e;
-      const centerX = window.innerWidth / 2;
-      const centerY = window.innerHeight / 2;
-      const moveX = (clientX - centerX) / centerX;
-      const moveY = (clientY - centerY) / centerY;
-
-      gsap.to(megaName, {
-        rotationY: moveX * 15,
-        rotationX: -moveY * 15,
-        x: moveX * 15,
-        y: moveY * 15,
-        duration: 0.6,
-        ease: "power2.out"
-      });
-    });
-  }
-
-  // --- Resume Hologram 3D Tilt ---
-  const resumeCard = document.getElementById('resumeHoloCard');
-  if (resumeCard) {
-    resumeCard.addEventListener('mousemove', (e) => {
-      const rect = resumeCard.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-
-      const rotateX = -(y - centerY) / 20;
-      const rotateY = (x - centerX) / 20;
-
-      gsap.to(resumeCard, {
-        rotationX: rotateX,
-        rotationY: rotateY,
-        scale: 1.02,
-        duration: 0.5,
-        ease: "power2.out",
-        overwrite: true
-      });
-    });
-
-    resumeCard.addEventListener('mouseleave', () => {
-      gsap.to(resumeCard, {
-        rotationX: 0,
-        rotationY: 0,
-        scale: 1,
-        duration: 1,
-        ease: "elastic.out(1, 0.5)"
-      });
-    });
-  }
-
-  // --- Global Section Particles (Holographic Theme) ---
-  const particleSections = ['particles-home', 'particles-resume', 'particles-skills', 'particles-achievements', 'particles-certificates', 'particles-contact'];
-
-  particleSections.forEach(sectionId => {
-    const container = document.getElementById(sectionId);
-    if (container) {
-      const pCount = 35;
-      for (let i = 0; i < pCount; i++) {
-        const p = document.createElement('div');
-        p.className = 'tech-dot';
-        const size = Math.random() * 3 + 1;
-
-        Object.assign(p.style, {
-          position: 'absolute',
-          width: `${size}px`,
-          height: `${size}px`,
-          left: `${Math.random() * 100}%`,
-          top: `${Math.random() * 100}%`,
-          background: i % 2 === 0 ? 'var(--neon-cyan)' : 'var(--electric)',
-          borderRadius: '50%',
-          opacity: Math.random() * 0.5,
-          pointerEvents: 'none'
-        });
-
-        container.appendChild(p);
-
-        gsap.to(p, {
-          y: "-=80",
-          x: `+=${(Math.random() - 0.5) * 40}`,
-          opacity: 0,
-          duration: 10 + Math.random() * 15,
-          repeat: -1,
-          ease: "none",
-          delay: Math.random() * -15
-        });
-      }
-    }
-  });
-
+  // Stardust, 3D name parallax, resume tilt/elastic bounce, and drifting section particles disabled
+  // to keep the website steady without shaking or distracting animations.
 });
 
 // --- Reveal Hero Section (called from intro.js) ---
 window.revealHero = () => {
-  const tl = gsap.timeline();
-  // Force immediate visibility to prevent any "blank" state
-  gsap.set(".hero", { opacity: 1, visibility: "visible" });
-  gsap.set(".hero-left, .hero-right", { opacity: 1, visibility: "visible" });
-
-  tl.from(".hero-massive-name", { y: 30, opacity: 0, duration: 0.8, ease: "power4.out" })
-    .from(".hero-welcome-msg", { y: 20, opacity: 0, duration: 0.6 }, "-=0.4")
-    .from(".hero-left", { scale: 0.95, opacity: 0, duration: 0.8, ease: "power2.out" }, "-=0.4")
-    .from(".hero-right > *", { y: 20, opacity: 0, duration: 0.5, stagger: 0.1 }, "-=0.6");
+  if (typeof gsap !== 'undefined') {
+    gsap.set(".hero", { opacity: 1, visibility: "visible" });
+    gsap.set(".hero-left, .hero-right", { opacity: 1, visibility: "visible" });
+  }
 };
