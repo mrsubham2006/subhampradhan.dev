@@ -1,0 +1,20 @@
+{
+  "name": "Subham Pradhan — Full-Stack MERN Developer Portfolio",
+  "short_name": "Subham Pradhan",
+  "description": "Portfolio of Subham Pradhan — Full-Stack MERN Developer, B.Tech CSE student at GIET Autonomous, and Hackathon Finalist building AI-powered web platforms.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050807",
+  "theme_color": "#050807",
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

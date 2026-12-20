@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>/subha.jpeg</image:loc>
+      <image:title>Subham Pradhan — Full-Stack MERN Developer</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>/assets/aistudio/image_cc252e21.png</image:loc>
+      <image:title>CivicNexus AI — Smart-City Grievance Platform</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>/assets/projects/edunex.jpg</image:loc>
+      <image:title>EduNex — AI-Powered Education Platform</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>/assets/projects/police.jpg</image:loc>
+      <image:title>Police Digital Platform — Smart Policing Innovation</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>/assets/aistudio/image_73fd05d0.png</image:loc>
+      <image:title>Care4U — Unified Healthcare Ecosystem</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>/assets/projects/nidhisetu.jpg</image:loc>
+      <image:title>NidhiSetu — Student Savings FinTech Platform</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>/assets/aistudio/image_17641208.png</image:loc>
+      <image:title>AI Calling Agent — Conversational Voice AI Platform</image:title>
+    </image:image>
+  </url>
+</urlset>

@@ -72,9 +72,9 @@ export const AiOrb: React.FC<AiOrbProps> = ({
         >
           <defs>
             <linearGradient id="saiVioletGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#c4b5fd" />
-              <stop offset="50%" stopColor="#8b5cf6" />
-              <stop offset="100%" stopColor="#6366f1" />
+              <stop offset="0%" stopColor="#6ee7b7" />
+              <stop offset="50%" stopColor="#10b981" />
+              <stop offset="100%" stopColor="#0d9488" />
             </linearGradient>
           </defs>
           <circle
@@ -93,16 +93,16 @@ export const AiOrb: React.FC<AiOrbProps> = ({
             cy="110"
             r="80"
             fill="none"
-            stroke="rgba(167, 139, 250, 0.35)"
+            stroke="rgba(52, 211, 153, 0.35)"
             strokeWidth="1"
             strokeDasharray="24 14 4 14"
           />
           {/* Orbiting dots for connecting/thinking states */}
           <g className="sai-orbit-particles">
-            <circle cx="110" cy="14" r="3" fill="#e9d5ff" />
-            <circle cx="202" cy="110" r="2.2" fill="#a78bfa" />
-            <circle cx="110" cy="206" r="2.8" fill="#818cf8" />
-            <circle cx="18" cy="110" r="2" fill="#c4b5fd" />
+            <circle cx="110" cy="14" r="3" fill="#d1fae5" />
+            <circle cx="202" cy="110" r="2.2" fill="#34d399" />
+            <circle cx="110" cy="206" r="2.8" fill="#2dd4bf" />
+            <circle cx="18" cy="110" r="2" fill="#6ee7b7" />
           </g>
         </svg>
 

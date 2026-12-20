@@ -323,7 +323,7 @@ class ParticleSystem {
         vx: (Math.random() - 0.5) * 0.3,
         vy: (Math.random() - 0.5) * 0.3,
         opacity: Math.random() * 0.5 + 0.1,
-        color: Math.random() > 0.5 ? "0,245,255" : Math.random() > 0.5 ? "139,92,246" : "34,197,94"
+        color: Math.random() > 0.5 ? "245,158,11" : Math.random() > 0.5 ? "16,185,129" : "52,211,153"
       });
     }
   }
@@ -355,7 +355,7 @@ class ParticleSystem {
           ctx.beginPath();
           ctx.moveTo(particles[i].x, particles[i].y);
           ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = `rgba(0,180,255,${0.08 * (1 - dist / 120)})`;
+          ctx.strokeStyle = `rgba(245,158,11,${0.08 * (1 - dist / 120)})`;
           ctx.lineWidth = 0.5;
           ctx.stroke();
         }
@@ -1399,9 +1399,9 @@ function initResumeModal() {
 }
 
 function initBackToTop() {
-  document.getElementById("backToTop")?.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+  const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  document.getElementById("backToTop")?.addEventListener("click", scrollTop);
+  document.getElementById("footerBackToTop")?.addEventListener("click", scrollTop);
 }
 
 
