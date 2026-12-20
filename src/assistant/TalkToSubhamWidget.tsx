@@ -22,12 +22,14 @@ import {
   X,
 } from 'lucide-react';
 import { AiOrb } from './AiOrb';
+import { buildApiUrl } from './apiBase';
 import {
   detectClientSections,
   getFollowUpSuggestions,
   getNavChips,
   getSuggestedQuestions,
 } from './knowledge';
+import { answerFromPortfolio } from './staticResponder';
 import { useGeminiLive } from './useGeminiLive';
 import { useTtsPlayer } from './useTtsPlayer';
 import type {
@@ -117,6 +119,7 @@ export const TalkToSubhamWidget: React.FC = () => {
   const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [serviceStatus, setServiceStatus] = useState<AssistantStatusResponse | null>(null);
+  const [staticHostMode, setStaticHostMode] = useState<boolean>(false);
   const [dictating, setDictating] = useState(false);
 
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
@@ -236,13 +239,28 @@ export const TalkToSubhamWidget: React.FC = () => {
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
-    fetch('/api/assistant/status')
-      .then((res) => (res.ok ? res.json() : null))
+    fetch(buildApiUrl('/api/assistant/status'), {
+      headers: { Accept: 'application/json' },
+    })
+      .then(async (res) => {
+        const ct = res.headers.get('content-type') || '';
+        if (!res.ok || !ct.includes('application/json')) return null;
+        return (await res.json()) as AssistantStatusResponse;
+      })
       .then((data: AssistantStatusResponse | null) => {
-        if (active && data) setServiceStatus(data);
+        if (!active) return;
+        if (data && typeof data.configured === 'boolean') {
+          setServiceStatus(data);
+          setStaticHostMode(false);
+        } else {
+          setServiceStatus(null);
+          setStaticHostMode(true);
+        }
       })
       .catch(() => {
-        // Non-fatal status probe
+        if (!active) return;
+        setServiceStatus(null);
+        setStaticHostMode(true);
       });
     return () => {
       active = false;
@@ -321,6 +339,33 @@ export const TalkToSubhamWidget: React.FC = () => {
       setLastFailedPrompt(null);
       setDraft('');
 
+      // On static hosts (like Netlify without server.js), respond immediately from verified portfolio data + browser speech
+      if (staticHostMode) {
+        const local = answerFromPortfolio(prompt, language);
+        const userMsg: ChatMessage = {
+          id: createId(),
+          role: 'user',
+          text: prompt,
+          timestamp: Date.now(),
+          source: mode,
+        };
+        const assistantMsgId = createId();
+        const assistantMsg: ChatMessage = {
+          id: assistantMsgId,
+          role: 'assistant',
+          text: local.reply,
+          timestamp: Date.now(),
+          source: mode,
+          sections: local.sections,
+          offTopic: local.offTopic,
+        };
+        setMessages((prev) => [...prev, userMsg, assistantMsg]);
+        if (!tts.muted) {
+          tts.speakBrowserFallback(assistantMsgId, local.reply, language);
+        }
+        return;
+      }
+
       const historyPayload = messagesRef.current
         .filter((m) => !m.error && m.text.trim().length > 0)
         .slice(-8)
@@ -371,7 +416,7 @@ export const TalkToSubhamWidget: React.FC = () => {
       }, 24_000);
 
       try {
-        const res = await fetch('/api/assistant/chat', {
+        const res = await fetch(buildApiUrl('/api/assistant/chat'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -622,7 +667,9 @@ export const TalkToSubhamWidget: React.FC = () => {
     [
       cancelActiveChatRequest,
       language,
+      mode,
       serviceStatus?.ttsReady,
+      staticHostMode,
       stopDictation,
       textLoading,
       tts,
@@ -691,7 +738,7 @@ export const TalkToSubhamWidget: React.FC = () => {
 
   const handleSuggestionClick = useCallback(
     (question: string) => {
-      if (mode === 'voice') {
+      if (mode === 'voice' && !staticHostMode) {
         if (live.connectionState === 'connected') {
           live.sendTextToLive(question);
         } else {
@@ -705,7 +752,7 @@ export const TalkToSubhamWidget: React.FC = () => {
         void sendTextMessage(question);
       }
     },
-    [live, mode, sendTextMessage]
+    [live, mode, sendTextMessage, staticHostMode]
   );
 
   const handleClearConversation = useCallback(() => {
@@ -798,12 +845,14 @@ export const TalkToSubhamWidget: React.FC = () => {
           : 'ok';
 
   const displayOrbState =
-    mode === 'text'
+    mode === 'text' || staticHostMode
       ? tts.isPlaying
         ? 'speaking'
         : textLoading
           ? 'thinking'
-          : 'idle'
+          : dictating
+            ? 'listening'
+            : 'idle'
       : live.orbState;
 
   const avatarUrl = serviceStatus?.avatarUrl || AVATAR_SRC;
@@ -942,27 +991,35 @@ export const TalkToSubhamWidget: React.FC = () => {
                 <div className="sai-status-pills" aria-live="polite">
                   <span
                     className={`sai-status-pill sai-tone-${
-                      mode === 'text'
-                        ? serviceStatus?.configured === false
-                          ? 'err'
-                          : 'ok'
-                        : statusTone
+                      staticHostMode
+                        ? 'ok'
+                        : mode === 'text'
+                          ? serviceStatus?.configured === false
+                            ? 'err'
+                            : 'ok'
+                          : statusTone
                     }`}
                   >
                     <span className="sai-pill-dot" />
-                    {mode === 'voice'
-                      ? statusLabel
-                      : serviceStatus?.configured === false
-                        ? isOr
-                          ? 'ଅଫଲାଇନ୍'
-                          : isHi
-                            ? 'ऑफ़लाइन'
-                            : 'Offline'
-                        : isOr
-                          ? 'ପ୍ରସ୍ତୁତ'
-                          : isHi
-                            ? 'तैयार'
-                            : 'Online'}
+                    {staticHostMode
+                      ? isOr
+                        ? 'ଗାଇଡ୍ ମୋଡ୍'
+                        : isHi
+                          ? 'गाइड मोड'
+                          : 'Guide Mode'
+                      : mode === 'voice'
+                        ? statusLabel
+                        : serviceStatus?.configured === false
+                          ? isOr
+                            ? 'ଅଫଲାଇନ୍'
+                            : isHi
+                              ? 'ऑफ़लाइन'
+                              : 'Offline'
+                          : isOr
+                            ? 'ପ୍ରସ୍ତୁତ'
+                            : isHi
+                              ? 'तैयार'
+                              : 'Online'}
                   </span>
                   {mode === 'voice' && live.connectionState === 'connected' && (
                     <span className="sai-timer" aria-label="Conversation duration">
@@ -983,8 +1040,31 @@ export const TalkToSubhamWidget: React.FC = () => {
               </div>
             </header>
 
+            {/* Notice when static host has no Node Gemini server */}
+            {staticHostMode && (
+              <div className="sai-notice" role="status">
+                <span>
+                  {isOr ? (
+                    <>
+                      ଏହା <strong>Portfolio Guide Mode</strong> (ବ୍ରାଉଜର୍ ଭଏସ୍ ଏବଂ ତୁରନ୍ତ ପୋର୍ଟଫୋଲିଓ ଉତ୍ତର) ରେ
+                      ଚାଲୁଛି। ଲାଇଭ୍ Gemini AI ପାଇଁ <strong>server.js</strong> ହୋଷ୍ଟ କରନ୍ତୁ।
+                    </>
+                  ) : isHi ? (
+                    <>
+                      यह <strong>Portfolio Guide Mode</strong> (ब्राउज़र वॉइस और त्वरित पोर्टफोलियो उत्तर) में
+                      चल रहा है। लाइव Gemini AI के लिए <strong>server.js</strong> होस्ट करें।
+                    </>
+                  ) : (
+                    <>
+                      Running in <strong>Portfolio Guide Mode</strong> (browser voice &amp; instant verified answers) because this static host does not run the Node Gemini server.
+                    </>
+                  )}
+                </span>
+              </div>
+            )}
+
             {/* Server key notice if unconfigured */}
-            {serviceStatus && !serviceStatus.configured && (
+            {!staticHostMode && serviceStatus && !serviceStatus.configured && (
               <div className="sai-notice" role="alert">
                 <span>
                   {isOr ? (
@@ -1016,10 +1096,30 @@ export const TalkToSubhamWidget: React.FC = () => {
                 <div className="sai-voice-layout">
                   {/* Left: Orb Stage + Primary Voice Controls */}
                   <div className="sai-voice-stage">
-                    <AiOrb state={displayOrbState} audioLevel={live.audioLevel} language={language} />
+                    <AiOrb
+                      state={displayOrbState}
+                      audioLevel={staticHostMode ? tts.audioLevel : live.audioLevel}
+                      language={language}
+                    />
 
                     <div className="sai-mic-indicator" aria-live="polite">
-                      {live.connectionState === 'connected' ? (
+                      {staticHostMode ? (
+                        dictating ? (
+                          <span className="sai-mic-on">
+                            <Mic size={14} />{' '}
+                            {isOr ? 'ଶୁଣୁଛି... କହନ୍ତୁ' : isHi ? 'सुन रहा है... बोलिए' : 'Listening... speak now'}
+                          </span>
+                        ) : (
+                          <span className="sai-mic-idle">
+                            <Volume2 size={14} />{' '}
+                            {isOr
+                              ? 'ବ୍ରାଉଜର୍ ଭଏସ୍ ଗାଇଡ୍ (ଅଫଲାଇନ୍ ମୋଡ୍)'
+                              : isHi
+                                ? 'ब्राउज़र वॉइस गाइड (ऑफ़लाइन मोड)'
+                                : 'Browser voice guide (static host)'}
+                          </span>
+                        )
+                      ) : live.connectionState === 'connected' ? (
                         !live.micActive ? (
                           <span className="sai-mic-idle">
                             <Volume2 size={14} />{' '}
@@ -1060,7 +1160,7 @@ export const TalkToSubhamWidget: React.FC = () => {
                       )}
                     </div>
 
-                    {live.errorMessage && (
+                    {!staticHostMode && live.errorMessage && (
                       <div className="sai-error-banner" role="alert">
                         <p>{live.errorMessage}</p>
                         <div className="sai-error-actions">
@@ -1097,7 +1197,41 @@ export const TalkToSubhamWidget: React.FC = () => {
 
                     {/* Voice controls */}
                     <div className="sai-voice-controls">
-                      {live.connectionState === 'disconnected' ||
+                      {staticHostMode ? (
+                        <>
+                          <button
+                            type="button"
+                            className="sai-btn-primary"
+                            onClick={handleToggleDictation}
+                          >
+                            {dictating ? <MicOff size={18} /> : <Mic size={18} />}
+                            <span>
+                              {dictating
+                                ? isOr
+                                  ? 'ଶୁଣୁଛି... ବନ୍ଦ କରନ୍ତୁ'
+                                  : isHi
+                                    ? 'सुन रहा है... रोकें'
+                                    : 'Listening... Stop'
+                                : isOr
+                                  ? 'କହି ପଚାରନ୍ତୁ (Browser Voice)'
+                                  : isHi
+                                    ? 'बोलकर पूछें (Browser Voice)'
+                                    : 'Speak a Question'}
+                            </span>
+                          </button>
+                          {tts.isPlaying && (
+                            <button
+                              type="button"
+                              className="sai-circle-btn sai-interrupt-btn"
+                              onClick={tts.stop}
+                              aria-label="Stop speaking"
+                              title="Stop speaking"
+                            >
+                              <Square size={16} />
+                            </button>
+                          )}
+                        </>
+                      ) : live.connectionState === 'disconnected' ||
                       live.connectionState === 'error' ? (
                         <button
                           type="button"
@@ -1489,6 +1623,8 @@ export const TalkToSubhamWidget: React.FC = () => {
                                       onClick={() => {
                                         if (isThisPlaying || isThisAudioLoading) {
                                           tts.stop();
+                                        } else if (staticHostMode) {
+                                          tts.speakBrowserFallback(msg.id, msg.text, language);
                                         } else {
                                           void tts.speakMessage(msg.id, msg.text, language);
                                         }

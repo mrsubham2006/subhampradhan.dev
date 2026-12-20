@@ -4,6 +4,7 @@ import {
   computeRmsLevel,
   float32ToPcm16Base64,
 } from './audioUtils';
+import { buildWsUrl } from './apiBase';
 import type { AssistantLanguage, ChatMessage, ConnectionState, OrbState } from './types';
 
 interface UseGeminiLiveOptions {
@@ -358,8 +359,7 @@ export function useGeminiLive({
       }
 
       // 2. Open WebSocket to server-side Gemini Live proxy
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/api/assistant/live?lang=${encodeURIComponent(languageRef.current)}`;
+      const wsUrl = buildWsUrl(`/api/assistant/live?lang=${encodeURIComponent(languageRef.current)}`);
 
       let ws: WebSocket;
       try {
@@ -550,7 +550,7 @@ export function useGeminiLive({
         setConnectionState('error');
         setErrorCode('WS_ERROR');
         setErrorMessage(
-          'Unable to connect to the Gemini Live voice server. Please retry or switch to Text Mode.'
+          'Live Gemini WebSocket server is unavailable on this static host. Use Portfolio Guide voice/chat instead, or deploy server.js for Gemini Live.'
         );
       };
 

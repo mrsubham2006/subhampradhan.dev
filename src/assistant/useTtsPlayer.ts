@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { buildApiUrl } from './apiBase';
 import { PcmStreamPlayer } from './audioUtils';
 import type { AssistantLanguage } from './types';
 
@@ -11,6 +12,7 @@ export interface TtsControls {
   ttsErrors: Record<string, string>;
   toggleMute: () => void;
   speakMessage: (messageId: string, fullText: string, language: AssistantLanguage) => Promise<void>;
+  speakBrowserFallback: (messageId: string, fullText: string, language: AssistantLanguage) => void;
   enqueueSentenceChunk: (messageId: string, sentence: string, language: AssistantLanguage) => void;
   resetMessageQueue: (messageId: string) => void;
   stop: () => void;
@@ -144,6 +146,13 @@ export function useTtsPlayer(): TtsControls {
       abortRef.current.abort();
       abortRef.current = null;
     }
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {
+      // Ignore synthesis errors
+    }
     chainRef.current = Promise.resolve();
     playerRef.current?.stopAll();
     stopMeter();
@@ -203,7 +212,7 @@ export function useTtsPlayer(): TtsControls {
       }
 
       try {
-        const res = await fetch('/api/assistant/tts', {
+        const res = await fetch(buildApiUrl('/api/assistant/tts'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: trimmed, language }),
@@ -404,6 +413,69 @@ export function useTtsPlayer(): TtsControls {
     };
   }, [stop]);
 
+  const speakBrowserFallback = useCallback(
+    (messageId: string, fullText: string, language: AssistantLanguage) => {
+      if (activeMsgIdRef.current === messageId && playingMessageId) {
+        stop();
+        return;
+      }
+      if (mutedRef.current) return;
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+      const cleaned = fullText
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/[*_`#]+/g, '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!cleaned) return;
+
+      stop();
+      const gen = generationRef.current;
+      activeMsgIdRef.current = messageId;
+
+      try {
+        const utter = new SpeechSynthesisUtterance(cleaned);
+        utter.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'or-IN' : 'en-IN';
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+
+        let phase = 0;
+        const startPulse = () => {
+          stopMeter();
+          const tick = () => {
+            if (gen !== generationRef.current) return;
+            phase += 0.18;
+            setAudioLevel(0.28 + Math.abs(Math.sin(phase)) * 0.45);
+            rafRef.current = requestAnimationFrame(tick);
+          };
+          rafRef.current = requestAnimationFrame(tick);
+        };
+
+        utter.onstart = () => {
+          if (gen !== generationRef.current) return;
+          setPlayingMessageId(messageId);
+          startPulse();
+        };
+        utter.onend = () => {
+          if (gen !== generationRef.current) return;
+          stopMeter();
+          setPlayingMessageId((curr) => (curr === messageId ? null : curr));
+        };
+        utter.onerror = () => {
+          if (gen !== generationRef.current) return;
+          stopMeter();
+          setPlayingMessageId((curr) => (curr === messageId ? null : curr));
+        };
+
+        window.speechSynthesis.speak(utter);
+      } catch {
+        stopMeter();
+        setPlayingMessageId(null);
+      }
+    },
+    [playingMessageId, stop, stopMeter]
+  );
+
   return {
     playingMessageId,
     loadingMessageId,
@@ -413,6 +485,7 @@ export function useTtsPlayer(): TtsControls {
     ttsErrors,
     toggleMute,
     speakMessage,
+    speakBrowserFallback,
     enqueueSentenceChunk,
     resetMessageQueue,
     stop,
