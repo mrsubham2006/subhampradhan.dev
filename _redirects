@@ -1,0 +1,7 @@
+# Fallback rewrites for direct root-folder Netlify deployments (when dist/ build is skipped)
+/assets/*          /public/assets/:splat      200
+/assistant/*       /public/assistant/:splat   200
+/favicon.svg       /public/favicon.svg        200
+/site.webmanifest  /public/site.webmanifest   200
+/robots.txt        /public/robots.txt         200
+/sitemap.xml       /public/sitemap.xml        200

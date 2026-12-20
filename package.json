@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "vite build && tsc --noEmit && node --check server.js && node --check server/subhamProfile.js && node --check server/websiteExtractor.js && node --check app.js && node --check intro.js",
+    "build": "vite build && node scripts/build-static.js && tsc --noEmit && node --check server.js && node --check server/subhamProfile.js && node --check server/websiteExtractor.js && node --check app.js && node --check intro.js",
     "lint": "tsc --noEmit && node --check server.js && node --check server/subhamProfile.js && node --check server/websiteExtractor.js && node --check app.js && node --check intro.js"
   },
   "dependencies": {
