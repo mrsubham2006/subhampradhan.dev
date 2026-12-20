@@ -70,12 +70,19 @@ function extractAbout(html) {
     ),
   ].map((m) => `${stripTags(m[1])}: ${stripTags(m[2])}`);
   const paragraphs = [
-    ...sec.matchAll(/<p class="desc-text-3d">([\s\S]*?)<\/p>/gi),
+    ...sec.matchAll(/<p class="(?:desc-text-3d|sp-about-lead|sp-about-text|sp-subtitle)">([\s\S]*?)<\/p>/gi),
   ].map((m) => stripTags(m[1]));
   const holoBadges = [
     ...sec.matchAll(/<div class="h-card-inner">[\s\S]*?<span>([\s\S]*?)<\/span>/gi),
   ].map((m) => stripTags(m[1]));
-  return { panels, paragraphs, holoBadges };
+  const metaLabels = [
+    ...sec.matchAll(/<span class="sp-fact-label">([\s\S]*?)<\/span>\s*<span class="sp-fact-value">([\s\S]*?)<\/span>/gi),
+  ].map((m) => `${stripTags(m[1])}: ${stripTags(m[2])}`);
+  return {
+    panels: panels.length > 0 ? panels : metaLabels,
+    paragraphs,
+    holoBadges,
+  };
 }
 
 function extractSkills(html) {
@@ -416,7 +423,8 @@ const SECTION_KEYWORDS = [
 
 const PROJECT_KEYWORDS = [
   'project', 'care4u', 'nidhisetu', 'nidhi setu', 'edunex', 'civicnexus', 'civic nexus',
-  'police', 'smart policing', 'built', 'build', 'app', 'platform', 'github', 'code',
+  'police', 'smart policing', 'calling agent', 'ai calling', 'saarathi', 'aisaarathi',
+  'built', 'build', 'app', 'platform', 'github', 'code',
   'प्रोजेक्ट', 'ऐप', 'ପ୍ରୋଜେକ୍ଟ', 'ଆପ୍',
 ];
 
@@ -544,7 +552,11 @@ const VERIFIED_PROJECTS_LIST = [
   },
   {
     keys: ['police', 'smart policing', 'cyber hackathon', 'iit bhubaneswar'],
-    text: `- Police Digital Platform (Smart Policing Website): Improves accessibility to police-related services and supports smart policing. Recognition: Smart Good Work Recognition from the Police Department & 1st Runner-Up at Cyber Hackathon, IIT Bhubaneswar (with Odisha Police).`,
+    text: `- Police Digital Platform (Smart Policing Website): Improves access to police services and smart policing. Recognition: Smart Good Work Recognition from Police Department & 1st Runner-Up at Cyber Hackathon, IIT Bhubaneswar (with Odisha Police).`,
+  },
+  {
+    keys: ['calling agent', 'ai calling', 'voice agent', 'saarathi', 'aisaarathi'],
+    text: `- AI Calling Agent: AI-powered conversational voice calling agent for automated phone interactions and call assistance. Live: https://aisaarathi.netlify.app | GitHub: https://github.com/mrsubham2006/Ai-calling-Agent.git`,
   },
 ];
 
@@ -570,16 +582,44 @@ function retrieveRelevantContext(questionText, history = []) {
   const topics = new Set(intent.topics);
   const includeAllBrief = topics.has('overview') || intent.type === 'general_check';
   const chunks = [
-    `CORE IDENTITY: Subham Pradhan — B.Tech Computer Science Engineering student at GIET Autonomous (GIET Khurda, Baniatangi, 3rd year), MERN Stack Developer, Bhubaneswar, Odisha. Email: pradhansubham024@gmail.com | Phone: +91 7848049774.`,
+    `CORE: Subham Pradhan — 3rd-year B.Tech CSE student at GIET Autonomous (Khurda, Bhubaneswar, Odisha), MERN Stack Developer. Email: pradhansubham024@gmail.com | Phone: +91 7848049774 | GitHub: github.com/mrsubham2006 | LinkedIn: linkedin.com/in/subham2006.`,
   ];
 
   if (!s) {
-    return { intent, contextText: snapshot.summaryText.slice(0, 3000), counts: snapshot.counts };
+    return { intent, contextText: snapshot.summaryText.slice(0, 2200), counts: snapshot.counts };
   }
 
   if (intent.type === 'greeting') {
     chunks.push(
-      `Portfolio Sections: Skills (${snapshot.counts.skills}), Projects (Care4U, NidhiSetu, EduNex, CivicNexus AI, Police Digital Platform), Achievements (${snapshot.counts.achievements}), Experience, Education (${snapshot.counts.educationStages} stages), Certificates (${snapshot.counts.certificates}), Community & Leadership, Resume, Contact.`
+      `Sections: Skills (${snapshot.counts.skills}), Projects (6: Care4U, NidhiSetu, EduNex, CivicNexus AI, Police Digital Platform, AI Calling Agent), Achievements (${snapshot.counts.achievements}), Experience, Education (${snapshot.counts.educationStages} stages), Certificates (${snapshot.counts.certificates}), Community, Resume, Contact.`
+    );
+    return { intent, contextText: chunks.join('\n'), counts: snapshot.counts };
+  }
+
+  // Fast compact overview (~2KB instead of ~7.5KB) for broad intro questions
+  const isPureOverview =
+    includeAllBrief &&
+    topics.size <= 2 &&
+    !topics.has('certificates') &&
+    !topics.has('journey') &&
+    !topics.has('education');
+
+  if (isPureOverview) {
+    const compactSkills = s.skills.map((cat) => `${cat.category}: ${cat.items.join(', ')}`).join(' | ');
+    const compactAchievements = [
+      'Internal Smart India Hackathon 2025 Winner',
+      'Internal Smart India Hackathon 2026 Runners-Up',
+      '1st Runner-Up Cyber Hackathon (IIT Bhubaneswar & Odisha Police)',
+      'Runners-Up Bhramhastra Hackathon (HackForge 2.0, RCM BBSR)',
+      '2nd Runner-Up Odyssey Hackathon (BCET Balasore, Team Code Blaze, ₹5,000)',
+      'Finalist: GEO Hack (IIIT BBSR), BPUT Hackathon, Nirmaan Hackathon (Amity Mumbai)',
+    ].join('; ');
+    chunks.push(
+      `SKILLS: ${compactSkills}.`,
+      `PROJECTS (6): CivicNexus AI (bcet.netlify.app), EduNex (Next.js/TypeScript/Firebase/Gemini AI), Police Digital Platform, Care4U (healthaibput.netlify.app), NidhiSetu (Co-Founder & COO), AI Calling Agent (aisaarathi.netlify.app).`,
+      `HACKATHONS: ${compactAchievements}.`,
+      `EXPERIENCE & LEADERSHIP: GDG On Campus GIET Cloud Lead; InnovateX 5.0 & 6.0 PR & Outreach Lead (National-Level Hackathon, GIET Autonomous); Web Development Intern at Web Bocket; Cybersecurity & Python Full Stack Intern at EduSkills Academy; Cognifyz Intern; NVIDIA community member.`,
+      `ARCHIVE: ${snapshot.counts.certificates} certificates, ${snapshot.counts.journeyPhotos} gallery photos, downloadable Resume PDF in #resume, contact form in #contact.`
     );
     return { intent, contextText: chunks.join('\n'), counts: snapshot.counts };
   }
@@ -590,7 +630,9 @@ function retrieveRelevantContext(questionText, history = []) {
       ...s.about.panels.slice(0, 6),
       ...s.about.paragraphs.slice(0, 2),
     ].filter(Boolean);
-    chunks.push(`ABOUT & HERO (#about / #home):\n- ${aboutLines.join('\n- ')}`);
+    if (aboutLines.length > 0) {
+      chunks.push(`ABOUT (#about): ${aboutLines.join(' | ')}`);
+    }
   }
 
   if (includeAllBrief || topics.has('skills') || topics.has('projects')) {
@@ -605,7 +647,7 @@ function retrieveRelevantContext(questionText, history = []) {
       p.keys.some((k) => lower.includes(k))
     );
     const chosen = specificMatches.length > 0 && !includeAllBrief ? specificMatches : VERIFIED_PROJECTS_LIST;
-    chunks.push(`PROJECTS (from portfolio & resume):\n${chosen.map((p) => p.text).join('\n')}`);
+    chunks.push(`PROJECTS:\n${chosen.map((p) => p.text).join('\n')}`);
   }
 
   if (includeAllBrief || topics.has('achievements') || topics.has('projects')) {
@@ -613,51 +655,48 @@ function retrieveRelevantContext(questionText, history = []) {
       (a, i) => `${i + 1}. ${a.title} [${a.badge}] — ${a.desc}`
     );
     chunks.push(
-      `ACHIEVEMENTS & HACKATHONS (#achievements — ${s.achievements.length} cards):\n${achLines.join('\n')}`
+      `ACHIEVEMENTS & HACKATHONS (#achievements):\n${achLines.join('\n')}\n- Internal Smart India Hackathon 2025: Winner\n- Internal Smart India Hackathon 2026: Runners-Up`
     );
   }
 
   if (includeAllBrief || topics.has('experience') || topics.has('community')) {
     chunks.push(
-      `EXPERIENCE & INTERNSHIPS (#experience):\n${s.experience.map((e) => `- ${e}`).join('\n')}`
+      `EXPERIENCE (#experience):\n${s.experience.map((e) => `- ${e}`).join('\n')}`
     );
     chunks.push(
-      `LEADERSHIP & COMMUNITY (#community):\n${VERIFIED_LEADERSHIP_NOTES.join('\n')}\n${s.community
-        .map((c) => `- ${c.title} [${c.badge}]: ${c.desc}`)
-        .join('\n')}`
+      `LEADERSHIP & COMMUNITY (#community):\n${VERIFIED_LEADERSHIP_NOTES.join('\n')}`
     );
   }
 
   if (includeAllBrief || topics.has('education')) {
     const eduLines = s.education.map((ed) => {
-      const meta = [ed.date, ed.grade, ed.desc].filter(Boolean).join(' | ');
-      const hl = ed.highlights.length ? ` Highlights: ${ed.highlights.join('; ')}` : '';
-      return `- ${ed.title} (${ed.subtitle}) — ${ed.school}. ${meta}${hl}`;
+      const meta = [ed.date, ed.grade].filter(Boolean).join(' | ');
+      return `- ${ed.title} (${ed.subtitle}) — ${ed.school}${meta ? ` [${meta}]` : ''}`;
     });
-    chunks.push(`EDUCATION UNIVERSE (#education):\n${eduLines.join('\n')}`);
+    chunks.push(`EDUCATION (#education):\n${eduLines.join('\n')}`);
   }
 
   if (topics.has('certificates')) {
-    const certLines = s.certificates.named.map(
-      (c) => `- ${c.title} | ${c.org} (${c.date}) — ${c.desc}`
+    const certLines = s.certificates.named.slice(0, 20).map(
+      (c) => `- ${c.title} | ${c.org} (${c.date})`
     );
     chunks.push(
       `CERTIFICATES (#certificates — ${s.certificates.totalCount} total):\n${certLines.join('\n')}${
-        s.certificates.totalCount > s.certificates.named.length
-          ? `\n- Plus ${s.certificates.totalCount - s.certificates.named.length} more Certificates of Achievement in the gallery.`
+        s.certificates.totalCount > certLines.length
+          ? `\n- Plus ${s.certificates.totalCount - certLines.length} more Certificates of Achievement in the gallery.`
           : ''
       }`
     );
   } else if (includeAllBrief) {
     chunks.push(
-      `CERTIFICATES (#certificates): ${s.certificates.totalCount} total certificates including HackForge 2.0, InnovateX 5.0 (Outreach Lead), Google Developer Program, EduSkills Python Full Stack, GEO Hack 2025, React JS Workshop, Google Cloud Innovators.`
+      `CERTIFICATES (#certificates): ${s.certificates.totalCount} verified certificates in the interactive gallery.`
     );
   }
 
   if (topics.has('journey')) {
     const titled = s.journey.titled
-      .slice(0, 12)
-      .map((j) => `- ${j.title}${j.date ? ` (${j.date})` : ''}${j.subtitle ? ` — ${j.subtitle}` : ''}`);
+      .slice(0, 10)
+      .map((j) => `- ${j.title}${j.date ? ` (${j.date})` : ''}`);
     chunks.push(
       `MY JOURNEY GALLERY (#journey — ${s.journey.totalPhotos} photos):\n${titled.join('\n')}`
     );
@@ -665,15 +704,13 @@ function retrieveRelevantContext(questionText, history = []) {
 
   if (includeAllBrief || topics.has('resume')) {
     chunks.push(
-      `RESUME (#resume): Subham_Pradhan_Resume.pdf — available via VIEW RESUME / DOWNLOAD PDF buttons on the page and inside SUBHAM AI.`
+      `RESUME (#resume): Subham_Pradhan_Resume.pdf — available via VIEW RESUME / DOWNLOAD PDF buttons.`
     );
   }
 
   if (includeAllBrief || topics.has('contact')) {
     chunks.push(
-      `CONTACT (#contact):\n- Email: ${s.contact.email}\n- Phone: ${s.contact.phone}\n${s.contact.links
-        .map((l) => `- ${l}`)
-        .join('\n')}\n- On-page Contact Form available in the Contact section.`
+      `CONTACT (#contact): Email ${s.contact.email} | Phone ${s.contact.phone} | ${s.contact.links.join(' | ')} | On-page Contact Form available.`
     );
   }
 

@@ -93,6 +93,7 @@ export class PcmStreamPlayer {
   private nextStartTime = 0;
   private readonly sampleRate = 24000;
   private levelBuffer = new Uint8Array(64);
+  private paused = false;
   private onSpeakingChange?: (speaking: boolean) => void;
 
   constructor(onSpeakingChange?: (speaking: boolean) => void) {
@@ -121,14 +122,14 @@ export class PcmStreamPlayer {
 
   async unlock(): Promise<void> {
     const ctx = this.ensureContext();
-    if (ctx.state === 'suspended') {
+    if (ctx.state === 'suspended' && !this.paused) {
       await ctx.resume();
     }
   }
 
   enqueue(base64Pcm: string): void {
     const ctx = this.ensureContext();
-    if (ctx.state === 'suspended') {
+    if (ctx.state === 'suspended' && !this.paused) {
       void ctx.resume();
     }
 
@@ -158,6 +159,7 @@ export class PcmStreamPlayer {
     source.onended = () => {
       this.activeSources.delete(source);
       if (this.activeSources.size === 0) {
+        this.paused = false;
         this.onSpeakingChange?.(false);
       }
     };
@@ -166,7 +168,7 @@ export class PcmStreamPlayer {
   }
 
   getLevel(): number {
-    if (!this.analyser || this.activeSources.size === 0) return 0;
+    if (!this.analyser || this.activeSources.size === 0 || this.paused) return 0;
     this.analyser.getByteFrequencyData(this.levelBuffer);
     let sum = 0;
     for (let i = 0; i < this.levelBuffer.length; i++) {
@@ -179,7 +181,36 @@ export class PcmStreamPlayer {
     return this.activeSources.size > 0;
   }
 
+  isPaused(): boolean {
+    return this.paused;
+  }
+
+  async pause(): Promise<void> {
+    if (!this.ctx || this.activeSources.size === 0 || this.paused) return;
+    this.paused = true;
+    if (this.ctx.state === 'running') {
+      try {
+        await this.ctx.suspend();
+      } catch {
+        // Ignore suspend failure
+      }
+    }
+  }
+
+  async resume(): Promise<void> {
+    if (!this.ctx || !this.paused) return;
+    this.paused = false;
+    if (this.ctx.state === 'suspended') {
+      try {
+        await this.ctx.resume();
+      } catch {
+        // Ignore resume failure
+      }
+    }
+  }
+
   stopAll(): void {
+    this.paused = false;
     for (const source of this.activeSources) {
       try {
         source.onended = null;
@@ -192,6 +223,9 @@ export class PcmStreamPlayer {
     this.activeSources.clear();
     if (this.ctx) {
       this.nextStartTime = this.ctx.currentTime;
+      if (this.ctx.state === 'suspended') {
+        void this.ctx.resume().catch(() => {});
+      }
     } else {
       this.nextStartTime = 0;
     }

@@ -7,20 +7,39 @@ export interface TtsControls {
   playingMessageId: string | null;
   loadingMessageId: string | null;
   isPlaying: boolean;
+  isPaused: boolean;
   audioLevel: number;
   muted: boolean;
   ttsErrors: Record<string, string>;
   toggleMute: () => void;
-  speakMessage: (messageId: string, fullText: string, language: AssistantLanguage) => Promise<void>;
-  speakBrowserFallback: (messageId: string, fullText: string, language: AssistantLanguage) => void;
-  enqueueSentenceChunk: (messageId: string, sentence: string, language: AssistantLanguage) => void;
+  speakMessage: (
+    messageId: string,
+    fullText: string,
+    language: AssistantLanguage,
+    options?: { preferBrowser?: boolean }
+  ) => Promise<void>;
+  speakBrowserFallback: (
+    messageId: string,
+    fullText: string,
+    language: AssistantLanguage,
+    options?: { queue?: boolean }
+  ) => void;
+  enqueueSentenceChunk: (
+    messageId: string,
+    sentence: string,
+    language: AssistantLanguage,
+    options?: { preferBrowser?: boolean }
+  ) => void;
   resetMessageQueue: (messageId: string) => void;
+  pause: () => void;
+  resume: () => void;
   stop: () => void;
   clearCache: () => void;
 }
 
 const MAX_CACHE_MESSAGES = 24;
 const MUTE_STORAGE_KEY = 'subham-ai-tts-muted';
+const TTS_CHUNK_TIMEOUT_MS = 14_000;
 
 function readInitialMuted(): boolean {
   try {
@@ -30,8 +49,8 @@ function readInitialMuted(): boolean {
   }
 }
 
-function splitIntoSpeechChunks(rawText: string, maxLen = 240): string[] {
-  const cleaned = rawText
+function cleanSpeechText(rawText: string): string {
+  return String(rawText || '')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
@@ -43,10 +62,13 @@ function splitIntoSpeechChunks(rawText: string, maxLen = 240): string[] {
     .replace(/^\s*[-•*]\s+/gm, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
 
+function splitIntoSpeechChunks(rawText: string, maxLen = 220): string[] {
+  const cleaned = cleanSpeechText(rawText);
   if (!cleaned) return [];
 
-  // Split along sentence boundaries across English, Hindi (।), and Odia (।)
+  // Split strictly on complete sentence boundaries across English, Hindi (।), and Odia (।)
   const parts = cleaned.match(/[^.!?।\n]+[.!?।]*/g) || [cleaned];
   const chunks: string[] = [];
   let buf = '';
@@ -65,30 +87,62 @@ function splitIntoSpeechChunks(rawText: string, maxLen = 240): string[] {
   }
   if (buf) chunks.push(buf);
 
-  // Hard cap any oversized segment safely under server limit (900 chars)
+  // Split oversized sentences on whitespace boundaries so words are never cut in half
   const finalChunks: string[] = [];
   for (const c of chunks) {
-    if (c.length <= 750) {
+    if (c.length <= 280) {
       finalChunks.push(c);
     } else {
-      for (let i = 0; i < c.length; i += 700) {
-        finalChunks.push(c.slice(i, i + 700).trim());
+      const words = c.split(/\s+/);
+      let line = '';
+      for (const word of words) {
+        if (!line) line = word;
+        else if (line.length + word.length + 1 <= 260) line = `${line} ${word}`;
+        else {
+          finalChunks.push(line);
+          line = word;
+        }
       }
+      if (line) finalChunks.push(line);
     }
   }
   return finalChunks.filter(Boolean);
 }
 
+function pickBrowserVoice(language: AssistantLanguage): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (voices.length === 0) return null;
+
+  const langPrefs =
+    language === 'hi'
+      ? ['hi-in', 'hi']
+      : language === 'or'
+        ? ['or-in', 'or', 'hi-in', 'en-in']
+        : ['en-in', 'en-gb', 'en-us', 'en'];
+
+  for (const pref of langPrefs) {
+    const exact = voices.find(
+      (v) => v.lang.toLowerCase().startsWith(pref) && /natural|google|microsoft|rishi|neerja|heera|veena/i.test(v.name)
+    );
+    if (exact) return exact;
+    const match = voices.find((v) => v.lang.toLowerCase().startsWith(pref));
+    if (match) return match;
+  }
+  return voices[0] || null;
+}
+
 /**
- * Manages sequential, non-overlapping chunked PCM TTS playback.
- * - Plays audio chunks gaplessly through PcmStreamPlayer
- * - Starts speaking the first sentence while later text/audio still streams
- * - Caches synthesized PCM per messageId so Replay is instant with zero extra API calls
- * - Cancels outdated fetches and playback immediately on new question / Stop
+ * Manages sequential, non-overlapping sentence-level voice playback.
+ * - Uses streaming 24kHz Gemini PCM audio when available
+ * - Automatically falls back to chunked browser SpeechSynthesis on failure/rate-limit/static host
+ * - Supports instant Pause, Resume, Stop, and zero-cost Replay
+ * - Never overlaps utterances or cuts words in half
  */
 export function useTtsPlayer(): TtsControls {
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   const [loadingMessageId, setLoadingMessageId] = useState<string | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
   const [muted, setMuted] = useState<boolean>(readInitialMuted);
   const [ttsErrors, setTtsErrors] = useState<Record<string, string>>({});
@@ -98,10 +152,14 @@ export function useTtsPlayer(): TtsControls {
   const generationRef = useRef(0);
   const mutedRef = useRef(muted);
   const activeMsgIdRef = useRef<string | null>(null);
+  const activeBackendRef = useRef<'pcm' | 'browser' | null>(null);
+  const pausedRef = useRef(false);
   const rafRef = useRef<number | null>(null);
   const chainRef = useRef<Promise<void>>(Promise.resolve());
   const queuedByMsgRef = useRef<Map<string, Set<string>>>(new Map());
   const pcmCacheRef = useRef<Map<string, string[]>>(new Map());
+  const browserQueueRef = useRef<Array<{ messageId: string; text: string; language: AssistantLanguage }>>([]);
+  const browserSpeakingRef = useRef(false);
 
   useEffect(() => {
     mutedRef.current = muted;
@@ -118,6 +176,11 @@ export function useTtsPlayer(): TtsControls {
   const startMeter = useCallback(() => {
     stopMeter();
     const tick = () => {
+      if (pausedRef.current) {
+        setAudioLevel(0);
+        rafRef.current = requestAnimationFrame(tick);
+        return;
+      }
       const level = playerRef.current?.getLevel() ?? 0;
       setAudioLevel((prev) => prev + (level - prev) * 0.4);
       rafRef.current = requestAnimationFrame(tick);
@@ -125,14 +188,37 @@ export function useTtsPlayer(): TtsControls {
     rafRef.current = requestAnimationFrame(tick);
   }, [stopMeter]);
 
+  const startBrowserPulse = useCallback(
+    (gen: number) => {
+      stopMeter();
+      let phase = 0;
+      const tick = () => {
+        if (gen !== generationRef.current) return;
+        if (pausedRef.current) {
+          setAudioLevel(0);
+        } else {
+          phase += 0.16;
+          setAudioLevel(0.24 + Math.abs(Math.sin(phase)) * 0.42);
+        }
+        rafRef.current = requestAnimationFrame(tick);
+      };
+      rafRef.current = requestAnimationFrame(tick);
+    },
+    [stopMeter]
+  );
+
   const ensurePlayer = useCallback((): PcmStreamPlayer => {
     if (!playerRef.current) {
       playerRef.current = new PcmStreamPlayer((speaking) => {
+        if (activeBackendRef.current === 'browser') return;
         if (speaking) {
+          activeBackendRef.current = 'pcm';
           setPlayingMessageId(activeMsgIdRef.current);
           startMeter();
         } else {
           setPlayingMessageId((curr) => (curr === activeMsgIdRef.current ? null : curr));
+          setIsPaused(false);
+          pausedRef.current = false;
           stopMeter();
         }
       });
@@ -146,6 +232,8 @@ export function useTtsPlayer(): TtsControls {
       abortRef.current.abort();
       abortRef.current = null;
     }
+    browserQueueRef.current = [];
+    browserSpeakingRef.current = false;
     try {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -157,9 +245,46 @@ export function useTtsPlayer(): TtsControls {
     playerRef.current?.stopAll();
     stopMeter();
     activeMsgIdRef.current = null;
+    activeBackendRef.current = null;
+    pausedRef.current = false;
+    setIsPaused(false);
     setPlayingMessageId(null);
     setLoadingMessageId(null);
   }, [stopMeter]);
+
+  const pause = useCallback(() => {
+    if (pausedRef.current || !activeMsgIdRef.current) return;
+    pausedRef.current = true;
+    setIsPaused(true);
+    if (activeBackendRef.current === 'pcm') {
+      void playerRef.current?.pause();
+    } else if (activeBackendRef.current === 'browser') {
+      try {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.pause();
+        }
+      } catch {
+        // Ignore pause errors
+      }
+    }
+  }, []);
+
+  const resume = useCallback(() => {
+    if (!pausedRef.current || !activeMsgIdRef.current) return;
+    pausedRef.current = false;
+    setIsPaused(false);
+    if (activeBackendRef.current === 'pcm') {
+      void playerRef.current?.resume();
+    } else if (activeBackendRef.current === 'browser') {
+      try {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.resume();
+        }
+      } catch {
+        // Ignore resume errors
+      }
+    }
+  }, []);
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
@@ -174,6 +299,104 @@ export function useTtsPlayer(): TtsControls {
       return next;
     });
   }, [stop]);
+
+  const drainBrowserQueue = useCallback(
+    (gen: number) => {
+      if (gen !== generationRef.current || mutedRef.current) {
+        browserSpeakingRef.current = false;
+        return;
+      }
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        browserSpeakingRef.current = false;
+        return;
+      }
+      const next = browserQueueRef.current.shift();
+      if (!next) {
+        browserSpeakingRef.current = false;
+        stopMeter();
+        setIsPaused(false);
+        pausedRef.current = false;
+        setPlayingMessageId((curr) => (curr === activeMsgIdRef.current ? null : curr));
+        activeBackendRef.current = null;
+        return;
+      }
+
+      browserSpeakingRef.current = true;
+      activeBackendRef.current = 'browser';
+      activeMsgIdRef.current = next.messageId;
+
+      try {
+        const utter = new SpeechSynthesisUtterance(next.text);
+        utter.lang = next.language === 'hi' ? 'hi-IN' : next.language === 'or' ? 'or-IN' : 'en-IN';
+        const voice = pickBrowserVoice(next.language);
+        if (voice) utter.voice = voice;
+        utter.rate = next.language === 'en' ? 1.02 : 0.96;
+        utter.pitch = 1.0;
+
+        utter.onstart = () => {
+          if (gen !== generationRef.current) return;
+          setPlayingMessageId(next.messageId);
+          setLoadingMessageId((curr) => (curr === next.messageId ? null : curr));
+          startBrowserPulse(gen);
+        };
+        utter.onend = () => {
+          if (gen !== generationRef.current) return;
+          drainBrowserQueue(gen);
+        };
+        utter.onerror = () => {
+          if (gen !== generationRef.current) return;
+          drainBrowserQueue(gen);
+        };
+
+        window.speechSynthesis.speak(utter);
+      } catch {
+        browserSpeakingRef.current = false;
+        stopMeter();
+        setPlayingMessageId(null);
+      }
+    },
+    [startBrowserPulse, stopMeter]
+  );
+
+  const enqueueBrowserFallback = useCallback(
+    (messageId: string, text: string, language: AssistantLanguage, gen: number) => {
+      if (gen !== generationRef.current || mutedRef.current) return;
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+      const chunks = splitIntoSpeechChunks(text, 210);
+      if (chunks.length === 0) return;
+      for (const chunk of chunks) {
+        browserQueueRef.current.push({ messageId, text: chunk, language });
+      }
+      if (!browserSpeakingRef.current) {
+        drainBrowserQueue(gen);
+      }
+    },
+    [drainBrowserQueue]
+  );
+
+  const speakBrowserFallback = useCallback(
+    (
+      messageId: string,
+      fullText: string,
+      language: AssistantLanguage,
+      options?: { queue?: boolean }
+    ) => {
+      if (!options?.queue && activeMsgIdRef.current === messageId && playingMessageId) {
+        stop();
+        return;
+      }
+      if (mutedRef.current) return;
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+
+      if (!options?.queue) {
+        stop();
+      }
+      const gen = generationRef.current;
+      activeMsgIdRef.current = messageId;
+      enqueueBrowserFallback(messageId, fullText, language, gen);
+    },
+    [enqueueBrowserFallback, playingMessageId, stop]
+  );
 
   const storeCacheChunks = useCallback((messageId: string, chunks: string[]) => {
     if (chunks.length === 0) return;
@@ -196,11 +419,17 @@ export function useTtsPlayer(): TtsControls {
       recordCache: boolean
     ): Promise<boolean> => {
       if (gen !== generationRef.current || mutedRef.current) return false;
-      const trimmed = text.trim();
+      const trimmed = cleanSpeechText(text);
       if (!trimmed) return true;
 
       const controller = new AbortController();
       abortRef.current = controller;
+      const chunkTimer = window.setTimeout(() => {
+        if (abortRef.current === controller) {
+          controller.abort();
+        }
+      }, TTS_CHUNK_TIMEOUT_MS);
+
       setLoadingMessageId(messageId);
       activeMsgIdRef.current = messageId;
 
@@ -208,9 +437,10 @@ export function useTtsPlayer(): TtsControls {
       try {
         await player.unlock();
       } catch {
-        // May fail without gesture; fallback cleanly
+        // Ignore unlock error; browser fallback still works
       }
 
+      let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
       try {
         const res = await fetch(buildApiUrl('/api/assistant/tts'), {
           method: 'POST',
@@ -220,21 +450,42 @@ export function useTtsPlayer(): TtsControls {
         });
 
         if (!res.ok || !res.body) {
-          const errData = await res.json().catch(() => ({}));
-          if (gen === generationRef.current) {
-            setTtsErrors((prev) => ({
-              ...prev,
-              [messageId]: errData?.error || 'Voice playback unavailable right now.',
-            }));
-          }
           return false;
         }
 
-        const reader = res.body.getReader();
+        reader = res.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
         const localChunks: string[] = [];
         let gotAudio = false;
+
+        const processFrame = (frame: string): boolean => {
+          if (!frame.trim()) return true;
+          let eventName = 'message';
+          let dataLine = '';
+          for (const line of frame.split(/\r?\n/)) {
+            if (line.startsWith('event:')) eventName = line.slice(6).trim();
+            else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
+          }
+          if (!dataLine) return true;
+          let parsed: { data?: string; error?: string } = {};
+          try {
+            parsed = JSON.parse(dataLine);
+          } catch {
+            return true;
+          }
+          if (eventName === 'chunk' && parsed.data) {
+            if (gen !== generationRef.current) return false;
+            gotAudio = true;
+            activeBackendRef.current = 'pcm';
+            setLoadingMessageId((curr) => (curr === messageId ? null : curr));
+            player.enqueue(parsed.data);
+            if (recordCache) localChunks.push(parsed.data);
+          } else if (eventName === 'error') {
+            return false;
+          }
+          return true;
+        };
 
         while (true) {
           if (gen !== generationRef.current) {
@@ -244,40 +495,15 @@ export function useTtsPlayer(): TtsControls {
           const { done, value } = await reader.read();
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
-          const frames = buffer.split('\n\n');
+          const frames = buffer.split(/\r?\n\r?\n/);
           buffer = frames.pop() || '';
-
           for (const frame of frames) {
-            if (!frame.trim()) continue;
-            let eventName = 'message';
-            let dataLine = '';
-            for (const line of frame.split('\n')) {
-              if (line.startsWith('event:')) eventName = line.slice(6).trim();
-              else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
-            }
-            if (!dataLine) continue;
-            let parsed: { data?: string; error?: string } = {};
-            try {
-              parsed = JSON.parse(dataLine);
-            } catch {
-              continue;
-            }
-            if (eventName === 'chunk' && parsed.data) {
-              if (gen !== generationRef.current) return false;
-              gotAudio = true;
-              setLoadingMessageId((curr) => (curr === messageId ? null : curr));
-              player.enqueue(parsed.data);
-              if (recordCache) localChunks.push(parsed.data);
-            } else if (eventName === 'error') {
-              if (gen === generationRef.current) {
-                setTtsErrors((prev) => ({
-                  ...prev,
-                  [messageId]: parsed.error || 'Voice playback unavailable right now.',
-                }));
-              }
-              return false;
-            }
+            if (!processFrame(frame)) return false;
           }
+        }
+        // Flush any final trailing frame
+        if (buffer.trim()) {
+          processFrame(buffer);
         }
 
         if (recordCache && localChunks.length > 0 && gen === generationRef.current) {
@@ -292,16 +518,17 @@ export function useTtsPlayer(): TtsControls {
           });
         }
         return gotAudio;
-      } catch (err) {
-        if ((err as Error)?.name === 'AbortError') return false;
-        if (gen === generationRef.current) {
-          setTtsErrors((prev) => ({
-            ...prev,
-            [messageId]: 'Voice playback unavailable right now.',
-          }));
-        }
+      } catch {
         return false;
       } finally {
+        window.clearTimeout(chunkTimer);
+        if (reader) {
+          try {
+            reader.releaseLock();
+          } catch {
+            // Ignore lock release errors
+          }
+        }
         if (abortRef.current === controller) abortRef.current = null;
         if (gen === generationRef.current) {
           setLoadingMessageId((curr) => (curr === messageId ? null : curr));
@@ -327,7 +554,12 @@ export function useTtsPlayer(): TtsControls {
   );
 
   const enqueueSentenceChunk = useCallback(
-    (messageId: string, sentence: string, language: AssistantLanguage) => {
+    (
+      messageId: string,
+      sentence: string,
+      language: AssistantLanguage,
+      options?: { preferBrowser?: boolean }
+    ) => {
       if (mutedRef.current) return;
       const trimmed = sentence.trim();
       if (!trimmed || trimmed.length < 3) return;
@@ -341,17 +573,31 @@ export function useTtsPlayer(): TtsControls {
 
       const gen = generationRef.current;
       activeMsgIdRef.current = messageId;
+
+      if (options?.preferBrowser) {
+        enqueueBrowserFallback(messageId, trimmed, language, gen);
+        return;
+      }
+
       chainRef.current = chainRef.current.then(async () => {
         if (gen !== generationRef.current || mutedRef.current) return;
-        await streamChunkToPlayer(messageId, trimmed, language, gen, true);
+        const ok = await streamChunkToPlayer(messageId, trimmed, language, gen, true);
+        // Seamless automatic fallback to browser SpeechSynthesis if server TTS fails/times out
+        if (!ok && gen === generationRef.current && !mutedRef.current) {
+          enqueueBrowserFallback(messageId, trimmed, language, gen);
+        }
       });
     },
-    [streamChunkToPlayer]
+    [enqueueBrowserFallback, streamChunkToPlayer]
   );
 
   const speakMessage = useCallback(
-    async (messageId: string, fullText: string, language: AssistantLanguage) => {
-      // If clicking stop/toggle on the currently playing message, stop cleanly
+    async (
+      messageId: string,
+      fullText: string,
+      language: AssistantLanguage,
+      options?: { preferBrowser?: boolean }
+    ) => {
       if (activeMsgIdRef.current === messageId && (playingMessageId || loadingMessageId)) {
         stop();
         return;
@@ -367,7 +613,11 @@ export function useTtsPlayer(): TtsControls {
         return copy;
       });
 
-      // Instant replay from memory cache without regenerating audio!
+      if (options?.preferBrowser) {
+        enqueueBrowserFallback(messageId, fullText, language, gen);
+        return;
+      }
+
       const cached = pcmCacheRef.current.get(messageId);
       if (cached && cached.length > 0) {
         const player = ensurePlayer();
@@ -377,6 +627,7 @@ export function useTtsPlayer(): TtsControls {
           // Ignore unlock error
         }
         if (gen !== generationRef.current) return;
+        activeBackendRef.current = 'pcm';
         for (const chunk of cached) {
           player.enqueue(chunk);
         }
@@ -387,13 +638,28 @@ export function useTtsPlayer(): TtsControls {
       if (chunks.length === 0) return;
 
       chainRef.current = Promise.resolve();
-      for (const chunk of chunks) {
+      let failed = false;
+      for (let i = 0; i < chunks.length; i += 1) {
         if (gen !== generationRef.current) break;
-        const ok = await streamChunkToPlayer(messageId, chunk, language, gen, true);
-        if (!ok) break;
+        const chunk = chunks[i];
+        if (!failed) {
+          const ok = await streamChunkToPlayer(messageId, chunk, language, gen, true);
+          if (!ok && gen === generationRef.current) {
+            failed = true;
+            enqueueBrowserFallback(messageId, chunk, language, gen);
+          }
+        } else {
+          enqueueBrowserFallback(messageId, chunk, language, gen);
+        }
+      }
+      if (failed && gen === generationRef.current && !('speechSynthesis' in window)) {
+        setTtsErrors((prev) => ({
+          ...prev,
+          [messageId]: 'Voice playback unavailable right now. Showing full text reply.',
+        }));
       }
     },
-    [ensurePlayer, loadingMessageId, playingMessageId, stop, streamChunkToPlayer]
+    [enqueueBrowserFallback, ensurePlayer, loadingMessageId, playingMessageId, stop, streamChunkToPlayer]
   );
 
   const clearCache = useCallback(() => {
@@ -403,83 +669,29 @@ export function useTtsPlayer(): TtsControls {
     setTtsErrors({});
   }, [stop]);
 
+  // Keep speechSynthesis cleanly paused/resumed/stopped across tab visibility changes
   useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden && activeBackendRef.current === 'browser' && !pausedRef.current) {
+        pause();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       stop();
       if (playerRef.current) {
         void playerRef.current.dispose();
         playerRef.current = null;
       }
     };
-  }, [stop]);
-
-  const speakBrowserFallback = useCallback(
-    (messageId: string, fullText: string, language: AssistantLanguage) => {
-      if (activeMsgIdRef.current === messageId && playingMessageId) {
-        stop();
-        return;
-      }
-      if (mutedRef.current) return;
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-      const cleaned = fullText
-        .replace(/```[\s\S]*?```/g, ' ')
-        .replace(/[*_`#]+/g, '')
-        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-        .replace(/\s+/g, ' ')
-        .trim();
-      if (!cleaned) return;
-
-      stop();
-      const gen = generationRef.current;
-      activeMsgIdRef.current = messageId;
-
-      try {
-        const utter = new SpeechSynthesisUtterance(cleaned);
-        utter.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'or-IN' : 'en-IN';
-        utter.rate = 1.0;
-        utter.pitch = 1.0;
-
-        let phase = 0;
-        const startPulse = () => {
-          stopMeter();
-          const tick = () => {
-            if (gen !== generationRef.current) return;
-            phase += 0.18;
-            setAudioLevel(0.28 + Math.abs(Math.sin(phase)) * 0.45);
-            rafRef.current = requestAnimationFrame(tick);
-          };
-          rafRef.current = requestAnimationFrame(tick);
-        };
-
-        utter.onstart = () => {
-          if (gen !== generationRef.current) return;
-          setPlayingMessageId(messageId);
-          startPulse();
-        };
-        utter.onend = () => {
-          if (gen !== generationRef.current) return;
-          stopMeter();
-          setPlayingMessageId((curr) => (curr === messageId ? null : curr));
-        };
-        utter.onerror = () => {
-          if (gen !== generationRef.current) return;
-          stopMeter();
-          setPlayingMessageId((curr) => (curr === messageId ? null : curr));
-        };
-
-        window.speechSynthesis.speak(utter);
-      } catch {
-        stopMeter();
-        setPlayingMessageId(null);
-      }
-    },
-    [playingMessageId, stop, stopMeter]
-  );
+  }, [pause, stop]);
 
   return {
     playingMessageId,
     loadingMessageId,
     isPlaying: playingMessageId !== null,
+    isPaused,
     audioLevel,
     muted,
     ttsErrors,
@@ -488,6 +700,8 @@ export function useTtsPlayer(): TtsControls {
     speakBrowserFallback,
     enqueueSentenceChunk,
     resetMessageQueue,
+    pause,
+    resume,
     stop,
     clearCache,
   };

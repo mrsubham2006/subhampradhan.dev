@@ -1,2 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+public/assistant/
+
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Hosting & tooling
 .vercel
-.env*.local
+.netlify
+*.log
+.DS_Store

@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Mic,
   MicOff,
+  Pause,
   PhoneOff,
   Play,
   RefreshCw,
@@ -43,6 +44,14 @@ import type {
 const LANG_STORAGE_KEY = 'subham-ai-lang';
 const AVATAR_SRC = '/subham.jpeg';
 
+interface SpeechRecognitionResultEvent {
+  resultIndex?: number;
+  results: ArrayLike<{
+    isFinal?: boolean;
+    0?: { transcript: string };
+  }>;
+}
+
 interface SpeechRecognitionLike {
   lang: string;
   interimResults: boolean;
@@ -51,7 +60,7 @@ interface SpeechRecognitionLike {
   start: () => void;
   stop: () => void;
   abort: () => void;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onresult: ((ev: SpeechRecognitionResultEvent) => void) | null;
   onerror: ((ev: { error?: string }) => void) | null;
   onend: (() => void) | null;
 }
@@ -121,6 +130,7 @@ export const TalkToSubhamWidget: React.FC = () => {
   const [serviceStatus, setServiceStatus] = useState<AssistantStatusResponse | null>(null);
   const [staticHostMode, setStaticHostMode] = useState<boolean>(false);
   const [dictating, setDictating] = useState(false);
+  const [interimTranscript, setInterimTranscript] = useState('');
 
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -129,6 +139,10 @@ export const TalkToSubhamWidget: React.FC = () => {
   const inFlightPromptRef = useRef<string>('');
   const activeStreamIdRef = useRef<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const dictatingRef = useRef<boolean>(false);
+  const silenceTimerRef = useRef<number | null>(null);
+  const maxListenTimerRef = useRef<number | null>(null);
+  const finalTranscriptRef = useRef<string>('');
   const messagesRef = useRef<ChatMessage[]>(messages);
 
   useEffect(() => {
@@ -201,17 +215,36 @@ export const TalkToSubhamWidget: React.FC = () => {
     [live]
   );
 
+  const clearDictationTimers = useCallback(() => {
+    if (silenceTimerRef.current !== null) {
+      window.clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+    if (maxListenTimerRef.current !== null) {
+      window.clearTimeout(maxListenTimerRef.current);
+      maxListenTimerRef.current = null;
+    }
+  }, []);
+
   const stopDictation = useCallback(() => {
+    clearDictationTimers();
+    dictatingRef.current = false;
+    finalTranscriptRef.current = '';
     if (recognitionRef.current) {
+      const rec = recognitionRef.current;
+      recognitionRef.current = null;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
       try {
-        recognitionRef.current.abort();
+        rec.abort();
       } catch {
         // Ignore
       }
-      recognitionRef.current = null;
     }
     setDictating(false);
-  }, []);
+    setInterimTranscript('');
+  }, [clearDictationTimers]);
 
   const cancelActiveChatRequest = useCallback(() => {
     if (chatAbortRef.current) {
@@ -281,6 +314,25 @@ export const TalkToSubhamWidget: React.FC = () => {
     window.setTimeout(() => launchBtnRef.current?.focus(), 0);
   }, [cancelActiveChatRequest, live, stopDictation, tts]);
 
+  // Safety cleanup on unmount (no dangling timers, speech recognition, or requests)
+  useEffect(() => {
+    return () => {
+      clearDictationTimers();
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.abort();
+        } catch {
+          // Ignore
+        }
+        recognitionRef.current = null;
+      }
+      if (chatAbortRef.current) {
+        chatAbortRef.current.abort();
+        chatAbortRef.current = null;
+      }
+    };
+  }, [clearDictationTimers]);
+
   // Keyboard Escape handler & body scroll lock
   useEffect(() => {
     if (!isOpen) return;
@@ -299,6 +351,12 @@ export const TalkToSubhamWidget: React.FC = () => {
     };
   }, [handleClose, isOpen]);
 
+  // On Vercel serverless, liveWsSupported is false — voice mode smoothly uses
+  // browser SpeechRecognition -> Gemini SSE streaming -> sentence-level TTS/browser voice.
+  const usesGeminiLiveWs = Boolean(
+    !staticHostMode && serviceStatus?.liveWsSupported === true
+  );
+
   const handleModeSwitch = useCallback(
     (nextMode: AssistantMode) => {
       if (nextMode === mode) return;
@@ -307,7 +365,7 @@ export const TalkToSubhamWidget: React.FC = () => {
       if (nextMode === 'text' && live.connectionState !== 'disconnected') {
         live.stopSession();
       }
-      if (nextMode === 'voice') {
+      if (nextMode === 'voice' && usesGeminiLiveWs) {
         cancelActiveChatRequest();
       }
       setMode(nextMode);
@@ -317,7 +375,7 @@ export const TalkToSubhamWidget: React.FC = () => {
         window.setTimeout(() => inputRef.current?.focus(), 60);
       }
     },
-    [cancelActiveChatRequest, live, mode, stopDictation, tts]
+    [cancelActiveChatRequest, live, mode, stopDictation, tts, usesGeminiLiveWs]
   );
 
   const sendTextMessage = useCallback(
@@ -366,10 +424,11 @@ export const TalkToSubhamWidget: React.FC = () => {
         return;
       }
 
+      // Compact recent context (last 4 turns, max 450 chars each) keeps latency low
       const historyPayload = messagesRef.current
-        .filter((m) => !m.error && m.text.trim().length > 0)
-        .slice(-8)
-        .map((m) => ({ role: m.role, text: m.text }));
+        .filter((m) => !m.error && !m.partial && m.text.trim().length > 0)
+        .slice(-4)
+        .map((m) => ({ role: m.role, text: m.text.slice(0, 450) }));
 
       const assistantMsgId = createId();
       const userMsg: ChatMessage = {
@@ -377,14 +436,14 @@ export const TalkToSubhamWidget: React.FC = () => {
         role: 'user',
         text: prompt,
         timestamp: Date.now(),
-        source: 'text',
+        source: mode,
       };
       const placeholderAssistant: ChatMessage = {
         id: assistantMsgId,
         role: 'assistant',
         text: '',
         timestamp: Date.now(),
-        source: 'text',
+        source: mode,
         streaming: true,
       };
 
@@ -406,14 +465,17 @@ export const TalkToSubhamWidget: React.FC = () => {
       let spokenCursor = 0;
       let latestSections: SectionLink[] = [];
       let receivedMeta = false;
+      let receivedDone = false;
       let streamFailed = false;
+      let timedOutByClient = false;
 
-      // Safety client timeout (24s) so the UI never hangs forever
+      // Safety client timeout (26s — safely above server's 22s timeout) so the UI never freezes
       const clientTimeout = window.setTimeout(() => {
         if (chatAbortRef.current === controller) {
+          timedOutByClient = true;
           controller.abort();
         }
-      }, 24_000);
+      }, 26_000);
 
       try {
         const res = await fetch(buildApiUrl('/api/assistant/chat'), {
@@ -427,6 +489,7 @@ export const TalkToSubhamWidget: React.FC = () => {
             history: historyPayload,
             language,
             stream: true,
+            voiceMode: mode === 'voice',
           }),
           signal: controller.signal,
         });
@@ -452,146 +515,183 @@ export const TalkToSubhamWidget: React.FC = () => {
           const reader = res.body.getReader();
           const decoder = new TextDecoder();
           let buffer = '';
+          const shouldSpeak = !tts.muted;
 
-          while (true) {
-            if (activeStreamIdRef.current !== assistantMsgId) {
-              await reader.cancel().catch(() => {});
+          const handleSseFrame = (frame: string) => {
+            if (!frame.trim() || frame.trim().startsWith(':')) return;
+            let eventName = 'message';
+            let dataLine = '';
+            for (const line of frame.split(/\r?\n/)) {
+              if (line.startsWith('event:')) eventName = line.slice(6).trim();
+              else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
+            }
+            if (!dataLine) return;
+
+            let parsed: {
+              text?: string;
+              reply?: string;
+              sections?: SectionLink[];
+              cached?: boolean;
+              offTopic?: boolean;
+              incomplete?: boolean;
+              latencyMs?: number;
+              error?: string;
+              partial?: boolean;
+            } = {};
+            try {
+              parsed = JSON.parse(dataLine);
+            } catch {
               return;
             }
-            const { done, value } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            const frames = buffer.split('\n\n');
-            buffer = frames.pop() || '';
 
-            for (const frame of frames) {
-              if (!frame.trim()) continue;
-              let eventName = 'message';
-              let dataLine = '';
-              for (const line of frame.split('\n')) {
-                if (line.startsWith('event:')) eventName = line.slice(6).trim();
-                else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
+            if (eventName === 'meta') {
+              receivedMeta = true;
+              if (Array.isArray(parsed.sections)) {
+                latestSections = parsed.sections;
               }
-              if (!dataLine) continue;
+            } else if (eventName === 'delta' && parsed.text) {
+              accumulatedText += parsed.text;
+              const snapshot = accumulatedText;
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMsgId
+                    ? { ...m, text: snapshot, streaming: true }
+                    : m
+                )
+              );
 
-              let parsed: {
-                text?: string;
-                reply?: string;
-                sections?: SectionLink[];
-                cached?: boolean;
-                offTopic?: boolean;
-                latencyMs?: number;
-                error?: string;
-              } = {};
-              try {
-                parsed = JSON.parse(dataLine);
-              } catch {
-                continue;
-              }
-
-              if (eventName === 'meta') {
-                receivedMeta = true;
-                if (Array.isArray(parsed.sections)) {
-                  latestSections = parsed.sections;
+              // Speak each completed sentence immediately while text keeps streaming
+              if (shouldSpeak && !parsed.offTopic) {
+                const { sentences, nextCursor } = extractReadySentences(
+                  snapshot,
+                  spokenCursor
+                );
+                if (sentences.length > 0) {
+                  spokenCursor = nextCursor;
+                  for (const sentence of sentences) {
+                    tts.enqueueSentenceChunk(assistantMsgId, sentence, language, {
+                      preferBrowser: serviceStatus?.ttsReady === false,
+                    });
+                  }
                 }
-              } else if (eventName === 'delta' && parsed.text) {
-                accumulatedText += parsed.text;
-                const snapshot = accumulatedText;
+              }
+            } else if (eventName === 'done') {
+              receivedDone = true;
+              const finalText = (parsed.reply || accumulatedText).trim();
+              const finalSections = Array.isArray(parsed.sections)
+                ? parsed.sections
+                : latestSections.length > 0
+                  ? latestSections
+                  : parsed.offTopic
+                    ? []
+                    : detectClientSections(`${prompt} ${finalText}`, language);
+
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMsgId
+                    ? {
+                        ...m,
+                        text: finalText,
+                        streaming: false,
+                        partial: Boolean(parsed.incomplete),
+                        sections: finalSections,
+                        cached: Boolean(parsed.cached),
+                        offTopic: Boolean(parsed.offTopic),
+                        latencyMs: parsed.latencyMs,
+                      }
+                    : m
+                )
+              );
+
+              if (shouldSpeak && !parsed.offTopic) {
+                const trailing = finalText.slice(spokenCursor).trim();
+                if (trailing.length >= 3) {
+                  tts.enqueueSentenceChunk(assistantMsgId, trailing, language, {
+                    preferBrowser: serviceStatus?.ttsReady === false,
+                  });
+                }
+              }
+            } else if (eventName === 'error') {
+              streamFailed = true;
+              setTextError(
+                parsed.error || 'Could not complete the response. Please try again.'
+              );
+              setLastFailedPrompt(prompt);
+              if (!accumulatedText.trim()) {
+                setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
+              } else {
                 setMessages((prev) =>
                   prev.map((m) =>
                     m.id === assistantMsgId
-                      ? { ...m, text: snapshot, streaming: true }
+                      ? { ...m, streaming: false, partial: true }
                       : m
                   )
                 );
-
-                // Start synthesizing first completed sentence immediately (without blocking text)
-                if (!tts.muted && !parsed.offTopic && serviceStatus?.ttsReady !== false) {
-                  const { sentences, nextCursor } = extractReadySentences(
-                    snapshot,
-                    spokenCursor
-                  );
-                  if (sentences.length > 0) {
-                    spokenCursor = nextCursor;
-                    for (const sentence of sentences) {
-                      tts.enqueueSentenceChunk(assistantMsgId, sentence, language);
-                    }
-                  }
-                }
-              } else if (eventName === 'done') {
-                const finalText = (parsed.reply || accumulatedText).trim();
-                const finalSections = Array.isArray(parsed.sections)
-                  ? parsed.sections
-                  : latestSections.length > 0
-                    ? latestSections
-                    : parsed.offTopic
-                      ? []
-                      : detectClientSections(`${prompt} ${finalText}`, language);
-
-                setMessages((prev) =>
-                  prev.map((m) =>
-                    m.id === assistantMsgId
-                      ? {
-                          ...m,
-                          text: finalText,
-                          streaming: false,
-                          sections: finalSections,
-                          cached: Boolean(parsed.cached),
-                          offTopic: Boolean(parsed.offTopic),
-                          latencyMs: parsed.latencyMs,
-                        }
-                      : m
-                  )
-                );
-
-                // Speak any trailing phrase that didn't end with punctuation before `done`
-                if (!tts.muted && serviceStatus?.ttsReady !== false) {
-                  const trailing = finalText.slice(spokenCursor).trim();
-                  if (trailing.length >= 3) {
-                    tts.enqueueSentenceChunk(assistantMsgId, trailing, language);
-                  }
-                }
-              } else if (eventName === 'error') {
-                streamFailed = true;
-                setTextError(
-                  parsed.error ||
-                    'Could not complete the response. Please try again.'
-                );
-                setLastFailedPrompt(prompt);
-                if (!accumulatedText.trim()) {
-                  setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
-                } else {
-                  setMessages((prev) =>
-                    prev.map((m) =>
-                      m.id === assistantMsgId ? { ...m, streaming: false } : m
-                    )
-                  );
-                }
               }
+            }
+          };
+
+          try {
+            while (true) {
+              if (activeStreamIdRef.current !== assistantMsgId) {
+                await reader.cancel().catch(() => {});
+                return;
+              }
+              const { done, value } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const frames = buffer.split(/\r?\n\r?\n/);
+              buffer = frames.pop() || '';
+              for (const frame of frames) {
+                handleSseFrame(frame);
+              }
+            }
+            // Flush any trailing SSE frame left without a double newline
+            if (buffer.trim()) {
+              handleSseFrame(buffer);
+            }
+          } finally {
+            try {
+              reader.releaseLock();
+            } catch {
+              // Ignore lock release errors
             }
           }
 
-          // Ensure placeholder is finalized if stream ended cleanly without explicit `done`
-          if (!streamFailed && activeStreamIdRef.current === assistantMsgId) {
+          // Detect clean completion vs unexpected mid-stream cutoff
+          if (!streamFailed && !receivedDone && activeStreamIdRef.current === assistantMsgId) {
             if (!accumulatedText.trim() && !receivedMeta) {
               setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
               setTextError('SUBHAM AI returned an empty response. Please try again.');
               setLastFailedPrompt(prompt);
             } else {
+              const trimmedText = accumulatedText.trim();
               setMessages((prev) =>
                 prev.map((m) =>
-                  m.id === assistantMsgId && m.streaming
+                  m.id === assistantMsgId
                     ? {
                         ...m,
+                        text: trimmedText,
                         streaming: false,
+                        partial: true,
                         sections:
                           m.sections?.length
                             ? m.sections
-                            : detectClientSections(`${prompt} ${m.text}`, language),
+                            : detectClientSections(`${prompt} ${trimmedText}`, language),
                       }
                     : m
                 )
               );
+              setTextError('The connection ended before the reply finished. Tap Retry for a complete answer.');
+              setLastFailedPrompt(prompt);
+              if (shouldSpeak && trimmedText.length > spokenCursor) {
+                const trailing = trimmedText.slice(spokenCursor).trim();
+                if (trailing.length >= 3) {
+                  tts.enqueueSentenceChunk(assistantMsgId, trailing, language, {
+                    preferBrowser: serviceStatus?.ttsReady === false,
+                  });
+                }
+              }
             }
           }
         } else {
@@ -629,13 +729,24 @@ export const TalkToSubhamWidget: React.FC = () => {
       } catch (err) {
         if ((err as Error)?.name === 'AbortError') {
           if (activeStreamIdRef.current === assistantMsgId) {
-            // Timed out or aborted externally
+            if (timedOutByClient) {
+              setTextError(
+                language === 'or'
+                  ? 'ଉତ୍ତର ମିଳିବାକୁ ଅଧିକ ସମୟ ଲାଗିଲା। ଦୟାକରି Retry କରନ୍ତୁ।'
+                  : language === 'hi'
+                    ? 'जवाब आने में बहुत समय लगा। कृपया Retry करें।'
+                    : 'The response took too long and timed out. Please tap Retry to try again.'
+              );
+              setLastFailedPrompt(prompt);
+            }
             if (!accumulatedText.trim()) {
               setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
             } else {
               setMessages((prev) =>
                 prev.map((m) =>
-                  m.id === assistantMsgId ? { ...m, streaming: false } : m
+                  m.id === assistantMsgId
+                    ? { ...m, streaming: false, partial: timedOutByClient }
+                    : m
                 )
               );
             }
@@ -677,8 +788,12 @@ export const TalkToSubhamWidget: React.FC = () => {
   );
 
   const handleToggleDictation = useCallback(() => {
-    if (dictating) {
+    if (dictatingRef.current || dictating) {
+      const spoken = finalTranscriptRef.current.trim();
       stopDictation();
+      if (spoken) {
+        void sendTextMessage(spoken);
+      }
       return;
     }
 
@@ -689,56 +804,126 @@ export const TalkToSubhamWidget: React.FC = () => {
     const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
 
     if (!SpeechRec) {
-      // Seamless fallback to Gemini Live voice mode when SpeechRecognition isn't available
-      handleModeSwitch('voice');
+      if (usesGeminiLiveWs) {
+        handleModeSwitch('voice');
+      } else {
+        setTextError(
+          language === 'or'
+            ? 'ଏହି ବ୍ରାଉଜର୍‌ରେ ଭଏସ୍ ଇନପୁଟ୍ ଉପଲବ୍ଧ ନାହିଁ। ଦୟାକରି ଟାଇପ୍ କରି ପଚାରନ୍ତୁ।'
+            : language === 'hi'
+              ? 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। कृपया टाइप करके पूछें।'
+              : 'Voice input is not supported in this browser. Please type your question below (Chrome & Edge support voice input).'
+        );
+      }
       return;
     }
 
+    // Cancel active TTS & previous request before listening to avoid mic echo
     setTextError(null);
+    cancelActiveChatRequest();
     tts.stop();
+    stopDictation();
+
     try {
       const rec = new SpeechRec();
       rec.lang = getSpeechLang(language);
-      rec.interimResults = false;
+      rec.interimResults = true;
       rec.maxAlternatives = 1;
       rec.continuous = false;
       recognitionRef.current = rec;
+      dictatingRef.current = true;
+      finalTranscriptRef.current = '';
       setDictating(true);
+      setInterimTranscript('');
+
+      // Silence / max listen guard so microphone never gets stuck open
+      maxListenTimerRef.current = window.setTimeout(() => {
+        const spoken = finalTranscriptRef.current.trim();
+        stopDictation();
+        if (spoken) {
+          void sendTextMessage(spoken);
+        }
+      }, 22_000);
 
       rec.onresult = (event) => {
-        const transcript = event.results?.[0]?.[0]?.transcript?.trim() || '';
-        stopDictation();
-        if (transcript) {
-          void sendTextMessage(transcript);
+        let finalText = '';
+        let interimText = '';
+        for (let i = 0; i < event.results.length; i += 1) {
+          const res = event.results[i];
+          const text = res?.[0]?.transcript || '';
+          if (res?.isFinal) finalText += `${text} `;
+          else interimText += text;
         }
+        if (finalText.trim()) {
+          finalTranscriptRef.current = finalText.trim();
+        }
+        setInterimTranscript((finalText + interimText).trim());
+
+        // Reset silence timer whenever user keeps speaking
+        if (silenceTimerRef.current !== null) {
+          window.clearTimeout(silenceTimerRef.current);
+        }
+        silenceTimerRef.current = window.setTimeout(() => {
+          const readyText = finalTranscriptRef.current.trim();
+          stopDictation();
+          if (readyText) {
+            void sendTextMessage(readyText);
+          }
+        }, 1600);
       };
+
       rec.onerror = (event) => {
-        stopDictation();
         const code = event?.error || '';
+        stopDictation();
+        if (code === 'aborted') return;
         if (code === 'not-allowed' || code === 'service-not-allowed') {
           setTextError(
             language === 'or'
               ? 'ମାଇକ୍ରୋଫୋନ୍ ଅନୁମତି ମିଳିଲା ନାହିଁ। ଦୟାକରି ବ୍ରାଉଜର୍ ସେଟିଂ ଯାଞ୍ଚ କରନ୍ତୁ ବା ଟାଇପ୍ କରି ପଚାରନ୍ତୁ।'
               : language === 'hi'
                 ? 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया ब्राउज़र सेटिंग जांचें या टाइप करके पूछें।'
-                : 'Microphone permission was denied. Allow microphone access in your browser or type your question.'
+                : 'Microphone permission was denied. Allow microphone access in your browser settings or type your question.'
           );
+        } else if (code === 'audio-capture') {
+          setTextError(
+            language === 'or'
+              ? 'କୌଣସି ମାଇକ୍ରୋଫୋନ୍ ମିଳିଲା ନାହିଁ। ଦୟାକରି ଟାଇପ୍ କରି ପଚାରନ୍ତୁ।'
+              : language === 'hi'
+                ? 'कोई माइक्रोफ़ोन नहीं मिला। कृपया टाइप करके पूछें।'
+                : 'No microphone was detected on this device. Please type your question below.'
+          );
+        } else if (code === 'no-speech') {
+          setTextError(
+            language === 'or'
+              ? 'କୌଣସି ସ୍ୱର ଶୁଣାଗଲା ନାହିଁ। ପୁଣି ମାଇକ୍ ଟ୍ୟାପ୍ କରି କହନ୍ତୁ।'
+              : language === 'hi'
+                ? 'कोई आवाज़ नहीं सुनाई दी। कृपया दोबारा माइक दबाकर बोलें।'
+                : "Didn't catch any speech. Tap the mic to try again or type your question."
+          );
+        } else if (code === 'network') {
+          setTextError('Speech recognition hit a network issue. Please retry or type your question.');
         }
       };
+
       rec.onend = () => {
-        setDictating(false);
-        recognitionRef.current = null;
+        const spoken = finalTranscriptRef.current.trim();
+        const wasActive = dictatingRef.current;
+        stopDictation();
+        if (wasActive && spoken) {
+          void sendTextMessage(spoken);
+        }
       };
+
       rec.start();
     } catch {
       stopDictation();
-      handleModeSwitch('voice');
+      setTextError('Could not start voice input right now. Please type your question below.');
     }
-  }, [dictating, handleModeSwitch, language, sendTextMessage, stopDictation, tts]);
+  }, [cancelActiveChatRequest, dictating, handleModeSwitch, language, sendTextMessage, stopDictation, tts, usesGeminiLiveWs]);
 
   const handleSuggestionClick = useCallback(
     (question: string) => {
-      if (mode === 'voice' && !staticHostMode) {
+      if (mode === 'voice' && usesGeminiLiveWs) {
         if (live.connectionState === 'connected') {
           live.sendTextToLive(question);
         } else {
@@ -752,7 +937,7 @@ export const TalkToSubhamWidget: React.FC = () => {
         void sendTextMessage(question);
       }
     },
-    [live, mode, sendTextMessage, staticHostMode]
+    [live, mode, sendTextMessage, usesGeminiLiveWs]
   );
 
   const handleClearConversation = useCallback(() => {
@@ -845,8 +1030,8 @@ export const TalkToSubhamWidget: React.FC = () => {
           : 'ok';
 
   const displayOrbState =
-    mode === 'text' || staticHostMode
-      ? tts.isPlaying
+    mode === 'text' || !usesGeminiLiveWs
+      ? tts.isPlaying && !tts.isPaused
         ? 'speaking'
         : textLoading
           ? 'thinking'
@@ -1082,8 +1267,8 @@ export const TalkToSubhamWidget: React.FC = () => {
                   ) : (
                     <>
                       Gemini credentials are not yet configured on the server. Add{' '}
-                      <strong>GEMINI_API_KEY</strong> in <strong>Settings &gt; Secrets</strong> to
-                      activate live voice and chat responses.
+                      <strong>GEMINI_API_KEY</strong> in your Vercel or server environment variables
+                      to activate live voice and chat responses.
                     </>
                   )}
                 </span>
@@ -1098,25 +1283,43 @@ export const TalkToSubhamWidget: React.FC = () => {
                   <div className="sai-voice-stage">
                     <AiOrb
                       state={displayOrbState}
-                      audioLevel={staticHostMode ? tts.audioLevel : live.audioLevel}
+                      audioLevel={usesGeminiLiveWs ? live.audioLevel : tts.audioLevel}
                       language={language}
                     />
 
                     <div className="sai-mic-indicator" aria-live="polite">
-                      {staticHostMode ? (
+                      {!usesGeminiLiveWs ? (
                         dictating ? (
                           <span className="sai-mic-on">
                             <Mic size={14} />{' '}
                             {isOr ? 'ଶୁଣୁଛି... କହନ୍ତୁ' : isHi ? 'सुन रहा है... बोलिए' : 'Listening... speak now'}
                           </span>
+                        ) : textLoading ? (
+                          <span className="sai-mic-idle">
+                            <Sparkles size={14} />{' '}
+                            {isOr ? 'ଉତ୍ତର ତିଆରି ହେଉଛି...' : isHi ? 'जवाब तैयार हो रहा है...' : 'Thinking...'}
+                          </span>
+                        ) : tts.isPlaying ? (
+                          <span className="sai-mic-on">
+                            <Volume2 size={14} />{' '}
+                            {tts.isPaused
+                              ? isOr ? 'ବିରାମ' : isHi ? 'रुका हुआ' : 'Paused'
+                              : isOr ? 'କହୁଛି...' : isHi ? 'बोल रहा है...' : 'Speaking...'}
+                          </span>
                         ) : (
                           <span className="sai-mic-idle">
                             <Volume2 size={14} />{' '}
-                            {isOr
-                              ? 'ବ୍ରାଉଜର୍ ଭଏସ୍ ଗାଇଡ୍ (ଅଫଲାଇନ୍ ମୋଡ୍)'
-                              : isHi
-                                ? 'ब्राउज़र वॉइस गाइड (ऑफ़लाइन मोड)'
-                                : 'Browser voice guide (static host)'}
+                            {staticHostMode
+                              ? isOr
+                                ? 'ବ୍ରାଉଜର୍ ଭଏସ୍ ଗାଇଡ୍'
+                                : isHi
+                                  ? 'ब्राउज़र वॉइस गाइड'
+                                  : 'Browser voice guide (static host)'
+                              : isOr
+                                ? 'ଦ୍ରୁତ AI ଭଏସ୍ (Streaming)'
+                                : isHi
+                                  ? 'फ़ास्ट AI वॉइस (Streaming)'
+                                  : 'Fast AI voice (streaming)'}
                           </span>
                         )
                       ) : live.connectionState === 'connected' ? (
@@ -1160,7 +1363,37 @@ export const TalkToSubhamWidget: React.FC = () => {
                       )}
                     </div>
 
-                    {!staticHostMode && live.errorMessage && (
+                    {!usesGeminiLiveWs && interimTranscript && (
+                      <div className="sai-interim-banner" aria-live="polite">
+                        “{interimTranscript}”
+                      </div>
+                    )}
+
+                    {!usesGeminiLiveWs && textError && (
+                      <div className="sai-error-banner" role="alert">
+                        <p>{textError}</p>
+                        <div className="sai-error-actions">
+                          {lastFailedPrompt && (
+                            <button
+                              type="button"
+                              className="sai-btn-secondary"
+                              onClick={() => void sendTextMessage(lastFailedPrompt, { isRetry: true })}
+                            >
+                              <RefreshCw size={14} /> {isOr ? 'ପୁଣି ଚେଷ୍ଟା' : isHi ? 'दोबारा प्रयास' : 'Retry'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="sai-btn-ghost"
+                            onClick={() => handleModeSwitch('text')}
+                          >
+                            {isOr ? 'ଚାଟ୍‌କୁ ଯାଆନ୍ତୁ' : isHi ? 'चैट पर जाएं' : 'Switch to Chat'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {usesGeminiLiveWs && live.errorMessage && (
                       <div className="sai-error-banner" role="alert">
                         <p>{live.errorMessage}</p>
                         <div className="sai-error-actions">
@@ -1197,7 +1430,7 @@ export const TalkToSubhamWidget: React.FC = () => {
 
                     {/* Voice controls */}
                     <div className="sai-voice-controls">
-                      {staticHostMode ? (
+                      {!usesGeminiLiveWs ? (
                         <>
                           <button
                             type="button"
@@ -1213,22 +1446,33 @@ export const TalkToSubhamWidget: React.FC = () => {
                                     ? 'सुन रहा है... रोकें'
                                     : 'Listening... Stop'
                                 : isOr
-                                  ? 'କହି ପଚାରନ୍ତୁ (Browser Voice)'
+                                  ? 'କହି ପଚାରନ୍ତୁ'
                                   : isHi
-                                    ? 'बोलकर पूछें (Browser Voice)'
+                                    ? 'बोलकर पूछें'
                                     : 'Speak a Question'}
                             </span>
                           </button>
                           {tts.isPlaying && (
-                            <button
-                              type="button"
-                              className="sai-circle-btn sai-interrupt-btn"
-                              onClick={tts.stop}
-                              aria-label="Stop speaking"
-                              title="Stop speaking"
-                            >
-                              <Square size={16} />
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                className="sai-circle-btn"
+                                onClick={tts.isPaused ? tts.resume : tts.pause}
+                                aria-label={tts.isPaused ? 'Resume speaking' : 'Pause speaking'}
+                                title={tts.isPaused ? 'Resume' : 'Pause'}
+                              >
+                                {tts.isPaused ? <Play size={16} /> : <Pause size={16} />}
+                              </button>
+                              <button
+                                type="button"
+                                className="sai-circle-btn sai-interrupt-btn"
+                                onClick={tts.stop}
+                                aria-label="Stop speaking"
+                                title="Stop speaking"
+                              >
+                                <Square size={16} />
+                              </button>
+                            </>
                           )}
                         </>
                       ) : live.connectionState === 'disconnected' ||
@@ -1617,6 +1861,25 @@ export const TalkToSubhamWidget: React.FC = () => {
 
                                 {msg.role === 'assistant' && msg.text && !msg.streaming && (
                                   <div className="sai-msg-actions">
+                                    {isThisPlaying && (
+                                      <button
+                                        type="button"
+                                        className="sai-copy-btn"
+                                        onClick={tts.isPaused ? tts.resume : tts.pause}
+                                        aria-label={tts.isPaused ? 'Resume voice playback' : 'Pause voice playback'}
+                                        title={tts.isPaused ? 'Resume' : 'Pause'}
+                                      >
+                                        {tts.isPaused ? (
+                                          <>
+                                            <Play size={11} /> {isOr ? 'ଚାଲୁ' : isHi ? 'जारी' : 'Resume'}
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Pause size={11} /> {isOr ? 'ବିରାମ' : isHi ? 'रोकें' : 'Pause'}
+                                          </>
+                                        )}
+                                      </button>
+                                    )}
                                     <button
                                       type="button"
                                       className={`sai-copy-btn${isThisPlaying ? ' active' : ''}`}
@@ -1634,7 +1897,7 @@ export const TalkToSubhamWidget: React.FC = () => {
                                     >
                                       {isThisPlaying ? (
                                         <>
-                                          <Square size={11} /> {isOr ? 'ବନ୍ଦ' : isHi ? 'रोकें' : 'Stop'}
+                                          <Square size={11} /> {isOr ? 'ବନ୍ଦ' : isHi ? 'बंद' : 'Stop'}
                                         </>
                                       ) : isThisAudioLoading ? (
                                         <>
@@ -1781,11 +2044,12 @@ export const TalkToSubhamWidget: React.FC = () => {
                       }}
                       placeholder={
                         dictating
-                          ? isOr
-                            ? 'ଶୁଣୁଛି... କହନ୍ତୁ'
-                            : isHi
-                              ? 'सुन रहा हूँ... बोलिए'
-                              : 'Listening... speak your question'
+                          ? interimTranscript ||
+                            (isOr
+                              ? 'ଶୁଣୁଛି... କହନ୍ତୁ'
+                              : isHi
+                                ? 'सुन रहा हूँ... बोलिए'
+                                : 'Listening... speak your question')
                           : isOr
                             ? 'ଶୁଭମଙ୍କ ପ୍ରୋଜେକ୍ଟ, ସ୍କିଲ୍ସ, ହାକାଥନ ବା ଯୋଗାଯୋଗ ବିଷୟରେ ପଚାରନ୍ତୁ...'
                             : isHi

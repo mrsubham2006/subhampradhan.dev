@@ -425,14 +425,16 @@ export function useGeminiLive({
       };
 
       ws.onopen = () => {
-        if (manualStopRef.current) return;
-        // Carry over prior Text Mode context so switching modes preserves conversation
-        const prior = messagesRef.current.filter((m) => m.text.trim().length > 0).slice(-10);
+        if (manualStopRef.current || wsRef.current !== ws) return;
+        // Carry over compact recent context (last 4 turns, max 450 chars each)
+        const prior = messagesRef.current
+          .filter((m) => !m.error && !m.partial && m.text.trim().length > 0)
+          .slice(-4);
         if (prior.length > 0) {
           ws.send(
             JSON.stringify({
               type: 'context',
-              history: prior.map((m) => ({ role: m.role, text: m.text })),
+              history: prior.map((m) => ({ role: m.role, text: m.text.slice(0, 450) })),
             })
           );
         }

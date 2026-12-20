@@ -36,6 +36,7 @@ export interface ChatMessage {
   timestamp: number;
   source: AssistantMode;
   streaming?: boolean;
+  partial?: boolean;
   sections?: SectionLink[];
   cached?: boolean;
   offTopic?: boolean;
@@ -49,6 +50,8 @@ export interface AssistantStatusResponse {
   voiceReady: boolean;
   textReady: boolean;
   ttsReady?: boolean;
+  streamingSupported?: boolean;
+  liveWsSupported?: boolean;
   voiceName?: string;
   avatarUrl?: string;
   models: {

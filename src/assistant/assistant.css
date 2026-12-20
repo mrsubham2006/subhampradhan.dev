@@ -1584,6 +1584,20 @@
   }
 }
 
+.sai-interim-banner {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  background: rgba(16, 185, 129, 0.08);
+  color: #d1fae5;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  text-align: center;
+  max-width: 100%;
+  word-break: break-word;
+}
+
 @media (max-width: 600px) {
   .sai-composer {
     padding: 10px 12px 14px;
