@@ -1,5 +1,7 @@
 export type AssistantMode = 'voice' | 'text';
 
+export type AssistantLanguage = 'auto' | 'en' | 'hi' | 'or';
+
 export type OrbState =
   | 'idle'
   | 'connecting'
@@ -35,15 +37,24 @@ export interface ChatMessage {
   source: AssistantMode;
   streaming?: boolean;
   sections?: SectionLink[];
+  cached?: boolean;
+  offTopic?: boolean;
+  latencyMs?: number;
+  error?: string;
+  retryPrompt?: string;
 }
 
 export interface AssistantStatusResponse {
   configured: boolean;
   voiceReady: boolean;
   textReady: boolean;
+  ttsReady?: boolean;
+  voiceName?: string;
+  avatarUrl?: string;
   models: {
     voice: string;
     text: string;
+    tts?: string;
   };
   counts?: PortfolioCounts;
   sections?: SectionLink[];

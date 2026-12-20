@@ -1,14 +1,15 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
-import type { OrbState } from './types';
+import type { AssistantLanguage, OrbState } from './types';
 
 interface AiOrbProps {
   state: OrbState;
   audioLevel: number;
   compact?: boolean;
+  language?: AssistantLanguage;
 }
 
-const STATE_LABELS: Record<OrbState, string> = {
+const STATE_LABELS_EN: Record<OrbState, string> = {
   idle: 'Ready to talk',
   connecting: 'Connecting to Gemini Live...',
   listening: 'Listening...',
@@ -17,9 +18,38 @@ const STATE_LABELS: Record<OrbState, string> = {
   error: 'Connection issue',
 };
 
+const STATE_LABELS_HI: Record<OrbState, string> = {
+  idle: 'बात करने के लिए तैयार',
+  connecting: 'Gemini Live से जुड़ रहा है...',
+  listening: 'सुन रहा है...',
+  thinking: 'सोच रहा है...',
+  speaking: 'SUBHAM AI बोल रहा है',
+  error: 'कनेक्शन समस्या',
+};
+
+const STATE_LABELS_OR: Record<OrbState, string> = {
+  idle: 'କଥା ହେବାକୁ ପ୍ରସ୍ତୁତ',
+  connecting: 'Gemini Live ସହ ଯୋଡ଼ୁଛି...',
+  listening: 'ଶୁଣୁଛି...',
+  thinking: 'ଚିନ୍ତା କରୁଛି...',
+  speaking: 'SUBHAM AI କହୁଛି',
+  error: 'ସଂଯୋଗ ସମସ୍ୟା',
+};
+
 const BAR_WEIGHTS = [0.42, 0.7, 0.92, 0.65, 1.0, 0.78, 0.95, 0.6, 0.45];
 
-export const AiOrb: React.FC<AiOrbProps> = ({ state, audioLevel, compact = false }) => {
+export const AiOrb: React.FC<AiOrbProps> = ({
+  state,
+  audioLevel,
+  compact = false,
+  language = 'auto',
+}) => {
+  const labels =
+    language === 'or'
+      ? STATE_LABELS_OR
+      : language === 'hi'
+        ? STATE_LABELS_HI
+        : STATE_LABELS_EN;
   const clamped = Math.max(0, Math.min(1, audioLevel));
   const scale =
     state === 'listening' || state === 'speaking'
@@ -31,7 +61,7 @@ export const AiOrb: React.FC<AiOrbProps> = ({ state, audioLevel, compact = false
       className={`sai-orb-stage sai-orb-${state}${compact ? ' sai-orb-compact' : ''}`}
       role="status"
       aria-live="polite"
-      aria-label={STATE_LABELS[state]}
+      aria-label={labels[state]}
     >
       <div className="sai-orb-wrap">
         {/* Outer rotating particle orbit rings */}
@@ -98,12 +128,12 @@ export const AiOrb: React.FC<AiOrbProps> = ({ state, audioLevel, compact = false
                 const dynamicHeight = isActive
                   ? Math.max(18, Math.round((0.25 + clamped * 0.85) * weight * 100))
                   : state === 'thinking'
-                    ? 24 + ((idx * 17) % 28)
-                    : 18 + Math.round(weight * 16);
+                    ? 24 + ((idx * 17) % 24)
+                    : 18;
                 return (
                   <span
                     key={idx}
-                    className="sai-wave-bar"
+                    className={`sai-wave-bar${isActive ? ' sai-wave-live' : ''}`}
                     style={{
                       height: `${dynamicHeight}%`,
                       animationDelay: `${idx * 0.09}s`,
@@ -119,7 +149,7 @@ export const AiOrb: React.FC<AiOrbProps> = ({ state, audioLevel, compact = false
       {!compact && (
         <div className="sai-orb-caption">
           <span className="sai-state-dot" />
-          <span>{STATE_LABELS[state]}</span>
+          <span>{labels[state]}</span>
         </div>
       )}
     </div>

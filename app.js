@@ -131,16 +131,141 @@ const CERTIFICATES = [
   { title: "Certificate of Achievement", org: "Recognized Institution", date: "2025", img: "certificates/1771690032046.jpg", desc: "Awarded for outstanding performance, participation, and dedication to excellence." }
 ];
 
+// ─── GALLERY DATA (40 UNIQUE EXISTING PHOTOS) ────────
+const GALLERY_ITEMS = [
+  {
+    src: "/assets/aistudio/image_36c368a0.png",
+    alt: "BPUT Hackathon 2025 Valedictory Ceremony on stage",
+    title: "BPUT Hackathon 2025 — Valedictory Ceremony",
+    subtitle: "Biju Patnaik University of Technology, Rourkela",
+    date: "2025",
+    category: "Hackathons",
+    featured: true,
+    pos: "center center"
+  },
+  {
+    src: "/assets/aistudio/image_37fb4a3d.png",
+    alt: "Subham Pradhan with HackForge 2.0 certificate and bronze medal at Brahmastra 2026",
+    title: "Brahmastra 2026 — HackForge 2.0",
+    subtitle: "2nd Runners-Up • RCM Global BSchool",
+    date: "April 2026",
+    category: "Achievements",
+    featured: true,
+    pos: "center 20%"
+  },
+  {
+    src: "/assets/aistudio/image_fe6d5594.png",
+    alt: "INNOVATE X 5.0 organizing team group photo at GIET Baniatangi",
+    title: "INNOVATE X 5.0 Organizing Team",
+    subtitle: "Outreach Lead • GIET Baniatangi",
+    date: "March 2026",
+    category: "Team Moments",
+    featured: true,
+    pos: "center 30%"
+  },
+  {
+    src: "/assets/aistudio/image_1c22cb63.png",
+    alt: "Team Code Blaze winning The Shield of Achilles Second Runner-up Prize",
+    title: "The Shield of Achilles — 2nd Runner-Up",
+    subtitle: "Team Code Blaze • ₹5,000/- Cash Prize",
+    date: "2026",
+    category: "Achievements",
+    featured: true,
+    pos: "center center"
+  },
+  {
+    src: "/assets/aistudio/image_fcca4aba.png",
+    alt: "Stage award ceremony for The Odyssey and Shield of Achilles",
+    title: "The Odyssey — Award Ceremony",
+    subtitle: "Receiving The Shield of Achilles on Stage",
+    date: "2026",
+    category: "Events",
+    featured: true,
+    pos: "center 25%"
+  },
+  {
+    src: "/assets/aistudio/image_5d9e2640.png",
+    alt: "Subham Pradhan holding The Odyssey trophy",
+    title: "The Odyssey Trophy",
+    subtitle: "Hackathon Winner Moment",
+    date: "2026",
+    category: "Achievements",
+    featured: false,
+    pos: "center 20%"
+  },
+  {
+    src: "/assets/aistudio/image_ee32d62d.png",
+    alt: "Team holding trophy and merit certificates at GIET",
+    title: "GIET Trophy & Merit Certificates",
+    subtitle: "Gandhi Institute for Education and Technology",
+    date: "2025",
+    category: "Achievements",
+    featured: false,
+    pos: "center center"
+  },
+  {
+    src: "/assets/aistudio/ai-studio-2026-builder-passport-2_71fbde76.png",
+    alt: "2026 Builder Passport showing 13 days in build and 11 apps built",
+    title: "2026 Builder Passport",
+    subtitle: "13 Days in Build • 11 Apps Built",
+    date: "2026",
+    category: "Achievements",
+    featured: false,
+    pos: "center center",
+    contain: true
+  },
+  {
+    src: "/assets/aistudio/image_5d54303f.png",
+    alt: "Team group photo at BPUT Tech Carnival",
+    title: "BPUT Tech Carnival",
+    subtitle: "Team Group Photo • Odisha",
+    date: "2025",
+    category: "Team Moments",
+    featured: false,
+    pos: "center 25%"
+  },
+  { src: "gallery/1754017582808.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1754017610222.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1754018451234.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1754130876504.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1754329424001.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1754329430243.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1757936191976.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1757936192143.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1757936193635.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1757936195542.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1758715844801.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1759133224309.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1759984215495.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1759984220887.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1760197332984.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1760284463183.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1760284464301.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1761407892280.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1761407911114.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1761580970376.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1761580970957.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1762184092505.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1762184185549.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1762184216940.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1763176917587.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1763176922292.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1763301106241.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1766591336949.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1766591340521.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1769856840667.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" },
+  { src: "gallery/1771557845213.jpg", alt: "Captured journey moment", title: "", subtitle: "", date: "", category: "Personal" }
+];
+
 
 // ─── TYPED TEXT ───────────────────────────────────────
 
 const TYPED_STRINGS = [
+  "Full-Stack Developer",
   "MERN Stack Developer",
-  "Tech Innovator",
-  "React.js Specialist",
-  "Google Cloud Lead",
-  "B.Tech CSE Student",
-  "National Hackathon Finalist"
+  "Cloud & AI Enthusiast",
+  "Hackathon Finalist",
+  "Tech Community Leader"
 ];
 
 class TypeWriter {
@@ -248,27 +373,40 @@ class ParticleSystem {
 function initCursor() {
   const dot = document.getElementById("cursorDot");
   const ring = document.getElementById("cursorRing");
+  if (!dot || !ring) return;
+
+  const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!finePointer || reducedMotion) return;
+
   let mx = 0, my = 0, rx = 0, ry = 0;
 
   document.addEventListener("mousemove", e => {
-    mx = e.clientX; my = e.clientY;
+    mx = e.clientX;
+    my = e.clientY;
     dot.style.left = mx + "px";
     dot.style.top = my + "px";
-  });
+  }, { passive: true });
 
   function animateRing() {
-    rx += (mx - rx) * 0.18;
-    ry += (my - ry) * 0.18;
+    rx += (mx - rx) * 0.16;
+    ry += (my - ry) * 0.16;
     ring.style.left = rx + "px";
     ring.style.top = ry + "px";
     requestAnimationFrame(animateRing);
   }
   animateRing();
 
-  document.querySelectorAll("a, button, [class*='card'], input, textarea").forEach(el => {
-    el.addEventListener("mouseenter", () => ring.classList.add("hovered"));
-    el.addEventListener("mouseleave", () => ring.classList.remove("hovered"));
-  });
+  document.addEventListener("mouseover", e => {
+    if (e.target.closest("a, button, .sp-project-card, .sp-edu-card, .sp-cert-card, .sp-gallery-tile, .sp-masonry-item, .cert-card, .journey-item, input, textarea")) {
+      ring.classList.add("hovered");
+    }
+  }, { passive: true });
+  document.addEventListener("mouseout", e => {
+    if (e.target.closest("a, button, .sp-project-card, .sp-edu-card, .sp-cert-card, .sp-gallery-tile, .sp-masonry-item, .cert-card, .journey-item, input, textarea")) {
+      ring.classList.remove("hovered");
+    }
+  }, { passive: true });
 }
 
 // ─── NAVBAR ───────────────────────────────────────────
@@ -318,15 +456,24 @@ function initNavbar() {
 // ─── ANIMATED COUNTERS ────────────────────────────────
 
 function animateCounters() {
-  document.querySelectorAll(".stat-num").forEach(el => {
-    const target = +el.dataset.target;
-    let count = 0;
-    const step = target / 40;
-    const interval = setInterval(() => {
-      count = Math.min(count + step, target);
-      el.textContent = Math.floor(count) + (target >= 10 ? "+" : "");
-      if (count >= target) clearInterval(interval);
-    }, 40);
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".stat-num[data-target]").forEach(el => {
+    const target = Number(el.dataset.target || 0);
+    const suffix = el.dataset.suffix !== undefined ? el.dataset.suffix : (target >= 10 ? "+" : "");
+    if (!target) return;
+    if (reducedMotion) {
+      el.textContent = target + suffix;
+      return;
+    }
+    const start = performance.now();
+    const duration = 1200;
+    const step = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(eased * target) + (progress >= 1 ? suffix : "");
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   });
 }
 
@@ -368,80 +515,606 @@ function initScrollReveal() {
   // Counters
   const counterObserver = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) { animateCounters(); counterObserver.disconnect(); } });
-  }, { threshold: 0.5 });
-  const statsEl = document.querySelector(".hero-stats");
+  }, { threshold: 0.35 });
+  const statsEl = document.getElementById("aboutStats") || document.querySelector(".hero-stats");
   if (statsEl) counterObserver.observe(statsEl);
 }
 
 
 
-// ─── RENDER CERTIFICATES ─────────────────────────────
+// ─── HELPERS & UNIFIED LIGHTBOX ───────────────────────
 
-function renderCertificates() {
-  const grid = document.getElementById("certGrid");
-  const modal = document.getElementById("certModal");
-  const modalImg = document.getElementById("modalCertImg");
-  const modalTitle = document.getElementById("modalCertTitle");
-  const modalOrg = document.getElementById("modalCertOrg");
-  const modalDate = document.getElementById("modalCertDate");
-  const modalClose = document.getElementById("modalClose");
-  if (!grid) return;
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
-  grid.innerHTML = CERTIFICATES.map((c, i) => `
-    <div class="cert-card reveal-up" style="--delay:${0.08 * (i % 4)}s" data-index="${i}">
-      <div class="cert-preview">
-        <img src="${c.img}" alt="${c.title}" class="cert-real-img" loading="lazy" />
-        <div class="cert-preview-overlay"><i class="fas fa-expand-alt"></i> View</div>
-      </div>
-      <div class="cert-info">
-        <div class="cert-title">${c.title}</div>
-        <div class="cert-org"><i class="fas fa-building"></i> ${c.org}</div>
-        <div class="cert-desc-line">${c.desc}</div>
-        <div class="cert-date"><i class="fas fa-calendar-alt"></i> ${c.date}</div>
-      </div>
-    </div>
-  `).join("");
+function getCertificateCategory(cert) {
+  const hay = `${cert.title || ""} ${cert.org || ""} ${cert.desc || ""}`.toLowerCase();
+  if (/hackforge|hackathon|geo hack|innovatex|innovate x/.test(hay)) return "Hackathon";
+  if (/intern|offer letter|eduskills/.test(hay)) return "Internship";
+  if (/google cloud|developer program|cloud/.test(hay)) return "Cloud";
+  if (/workshop|react js|ai introductory/.test(hay)) return "Technical";
+  return "Achievement";
+}
 
-  // Modal open
-  grid.querySelectorAll(".cert-card").forEach(card => {
-    card.addEventListener("click", () => {
-      const idx = +card.dataset.index;
-      const cert = CERTIFICATES[idx];
-      modalImg.style.display = "block";
-      modalImg.src = cert.img;
-      modalImg.alt = cert.title;
-      modalTitle.textContent = cert.title;
-      modalOrg.textContent = cert.org;
-      modalDate.textContent = cert.date;
-      modal.classList.add("open");
-      document.body.style.overflow = "hidden";
-    });
+function handleImgError(imgEl) {
+  if (!imgEl || imgEl.dataset.fallbackApplied) return;
+  imgEl.dataset.fallbackApplied = "true";
+  imgEl.hidden = true;
+  const fallback = imgEl.nextElementSibling;
+  if (fallback && fallback.classList.contains("sp-img-fallback")) {
+    fallback.hidden = false;
+  }
+}
+
+const spLightbox = (() => {
+  let items = [];
+  let currentIndex = 0;
+  let lastTrigger = null;
+  let touchStartX = null;
+
+  const els = () => ({
+    modal: document.getElementById("certModal"),
+    img: document.getElementById("modalCertImg"),
+    fallback: document.getElementById("lightboxFallback"),
+    fallbackText: document.getElementById("lightboxFallbackText"),
+    counter: document.getElementById("lightboxCounter"),
+    cat: document.getElementById("modalCertCat"),
+    sep1: document.getElementById("modalCertMetaSep1"),
+    org: document.getElementById("modalCertOrg"),
+    sep2: document.getElementById("modalCertMetaSep2"),
+    date: document.getElementById("modalCertDate"),
+    title: document.getElementById("modalCertTitle"),
+    desc: document.getElementById("modalCertDesc"),
+    prev: document.getElementById("lightboxPrev"),
+    next: document.getElementById("lightboxNext"),
+    close: document.getElementById("modalClose")
   });
 
-  // Journey Gallery Modal open
-  document.querySelectorAll(".journey-item").forEach(item => {
-    item.addEventListener("click", () => {
-      const img = item.querySelector("img");
-      if (img) {
-        modalImg.style.display = "block";
-        modalImg.src = img.src;
-        modalImg.alt = img.alt || "My Journey";
-        modalTitle.textContent = item.dataset.title || "Life Beyond Code";
-        modalOrg.textContent = item.dataset.subtitle || "Gallery Moment";
-        modalDate.textContent = item.dataset.date || "";
-        modal.classList.add("open");
-        document.body.style.overflow = "hidden";
+  function preloadAdjacent() {
+    if (items.length <= 1) return;
+    [1, -1].forEach((delta) => {
+      const nextItem = items[(currentIndex + delta + items.length) % items.length];
+      if (nextItem?.img) {
+        const pre = new Image();
+        pre.referrerPolicy = "no-referrer";
+        pre.src = nextItem.img;
       }
     });
+  }
+
+  function renderCurrent() {
+    const e = els();
+    if (!e.modal || !items.length) return;
+    const item = items[currentIndex];
+    e.img.hidden = false;
+    e.img.dataset.fallbackApplied = "";
+    e.fallback.hidden = true;
+    e.fallbackText.textContent = item.title || "Preview unavailable";
+
+    e.img.classList.add("is-switching");
+    const targetSrc = item.img;
+    if (e.img.getAttribute("src") !== targetSrc) {
+      e.img.onload = () => {
+        if (e.img.getAttribute("src") === targetSrc) {
+          requestAnimationFrame(() => e.img.classList.remove("is-switching"));
+        }
+      };
+      e.img.src = targetSrc;
+      if (e.img.complete && e.img.naturalWidth > 0) {
+        requestAnimationFrame(() => e.img.classList.remove("is-switching"));
+      }
+    } else {
+      requestAnimationFrame(() => e.img.classList.remove("is-switching"));
+    }
+    e.img.alt = item.alt || item.title || "Preview";
+
+    e.counter.textContent = `${currentIndex + 1} / ${items.length}`;
+
+    const catText = item.category || "";
+    const orgText = item.org || "";
+    const dateText = item.date || "";
+
+    e.cat.textContent = catText;
+    e.cat.hidden = !catText;
+    e.org.textContent = orgText;
+    e.org.hidden = !orgText;
+    e.date.textContent = dateText;
+    e.date.hidden = !dateText;
+    e.sep1.hidden = !(catText && orgText);
+    e.sep2.hidden = !((catText || orgText) && dateText);
+
+    e.title.textContent = item.title || "Gallery Moment";
+    e.title.hidden = !item.title;
+    e.desc.textContent = item.desc || "";
+    e.desc.hidden = !item.desc;
+
+    const multi = items.length > 1;
+    e.prev.hidden = !multi;
+    e.next.hidden = !multi;
+    preloadAdjacent();
+  }
+
+  function open(nextItems, index = 0, triggerEl = null) {
+    const e = els();
+    if (!e.modal || !Array.isArray(nextItems) || !nextItems.length) return;
+    items = nextItems;
+    currentIndex = Math.max(0, Math.min(index, items.length - 1));
+    lastTrigger = triggerEl;
+    renderCurrent();
+    e.modal.classList.add("open");
+    e.modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    setTimeout(() => e.close?.focus({ preventScroll: true }), 40);
+  }
+
+  function close() {
+    const e = els();
+    if (!e.modal || !e.modal.classList.contains("open")) return false;
+    e.modal.classList.remove("open");
+    e.modal.setAttribute("aria-hidden", "true");
+    // Only unlock body scroll if no archive overlay is currently open
+    const anyArchiveOpen = Boolean(document.querySelector(".sp-archive-overlay.open"));
+    if (!anyArchiveOpen) document.body.style.overflow = "";
+    if (lastTrigger && typeof lastTrigger.focus === "function") {
+      lastTrigger.focus({ preventScroll: true });
+    }
+    return true;
+  }
+
+  function step(delta) {
+    if (items.length <= 1) return;
+    currentIndex = (currentIndex + delta + items.length) % items.length;
+    renderCurrent();
+  }
+
+  function init() {
+    const e = els();
+    if (!e.modal) return;
+    e.img.addEventListener("error", () => {
+      e.img.hidden = true;
+      e.fallback.hidden = false;
+    });
+    e.prev?.addEventListener("click", (ev) => { ev.stopPropagation(); step(-1); });
+    e.next?.addEventListener("click", (ev) => { ev.stopPropagation(); step(1); });
+    e.close?.addEventListener("click", close);
+    e.modal.addEventListener("click", (ev) => {
+      if (ev.target === e.modal || ev.target.classList.contains("sp-lightbox-stage")) {
+        close();
+      }
+    });
+
+    // Touch swipe on mobile
+    e.modal.addEventListener("touchstart", (ev) => {
+      if (ev.touches.length === 1) touchStartX = ev.touches[0].clientX;
+    }, { passive: true });
+    e.modal.addEventListener("touchend", (ev) => {
+      if (touchStartX === null) return;
+      const dx = ev.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
+  function isOpen() {
+    return Boolean(document.getElementById("certModal")?.classList.contains("open"));
+  }
+
+  return { init, open, close, step, isOpen };
+})();
+
+// ─── CERTIFICATES SHOWCASE & FULL ARCHIVE ─────────────
+
+function renderCertificates() {
+  const featuredGrid = document.getElementById("certGrid");
+  const totalCountEl = document.getElementById("certTotalCount");
+  const summaryEl = document.getElementById("certCountSummary");
+  const openBtn = document.getElementById("openCertArchiveBtn");
+  const archiveView = document.getElementById("certArchiveView");
+  const closeBtn = document.getElementById("closeCertArchiveBtn");
+  const archiveGrid = document.getElementById("certArchiveGrid");
+  const archiveCountEl = document.getElementById("certArchiveCount");
+  const archiveEmpty = document.getElementById("certArchiveEmpty");
+  const archiveScroll = document.getElementById("certArchiveScroll");
+  const filterTabs = document.getElementById("certFilterTabs");
+  const searchInput = document.getElementById("certSearchInput");
+  const searchClear = document.getElementById("certSearchClear");
+  const resetBtn = document.getElementById("certResetFiltersBtn");
+
+  if (!featuredGrid) return;
+
+  const enriched = CERTIFICATES.map((c, idx) => ({
+    ...c,
+    id: idx,
+    category: getCertificateCategory(c),
+    alt: `${c.title} — ${c.org}`
+  }));
+
+  const featuredItems = enriched.slice(0, 4);
+  if (totalCountEl) totalCountEl.textContent = String(enriched.length);
+  if (summaryEl) {
+    summaryEl.textContent = `${enriched.length} verified credentials · Showing ${featuredItems.length} featured highlights`;
+  }
+
+  const getCatSlug = (cat) => String(cat || "achievement").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+  const bindCardSpotlight = (rootEl) => {
+    if (!window.matchMedia || !window.matchMedia("(pointer: fine)").matches) return;
+    rootEl.querySelectorAll(".sp-cert-card").forEach((card) => {
+      card.addEventListener("pointermove", (ev) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--gx", `${ev.clientX - rect.left}px`);
+        card.style.setProperty("--gy", `${ev.clientY - rect.top}px`);
+      });
+    });
+  };
+
+  const buildCertCardHtml = (c, idx, isFeatured) => {
+    const staggerStyle = isFeatured
+      ? ` style="--delay:${0.07 * idx}s"`
+      : idx < 12
+        ? ` style="--stagger:${idx * 28}ms"`
+        : "";
+    return `
+    <button type="button" class="sp-cert-card${isFeatured ? " reveal-up" : " sp-item-in"}"${staggerStyle} data-idx="${idx}" aria-label="Preview ${escapeHtml(c.title)}">
+      <div class="sp-cert-media">
+        <img src="${escapeHtml(c.img)}" alt="${escapeHtml(c.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="handleImgError(this)" />
+        <div class="sp-img-fallback" hidden>
+          <i class="fas fa-certificate" aria-hidden="true"></i>
+          <span>${escapeHtml(c.title)}</span>
+        </div>
+        <div class="sp-cert-hover-veil" aria-hidden="true">
+          <span><i class="fas fa-expand-alt"></i> Preview</span>
+        </div>
+      </div>
+      <div class="sp-cert-body">
+        <div class="sp-cert-meta">
+          <span class="sp-cert-cat sp-cat-${escapeHtml(getCatSlug(c.category))}">${escapeHtml(c.category)}</span>
+          <span aria-hidden="true">·</span>
+          <span class="sp-tabular">${escapeHtml(c.date)}</span>
+        </div>
+        <h3 class="sp-cert-title">${escapeHtml(c.title)}</h3>
+        <p class="sp-cert-org">${escapeHtml(c.org)}</p>
+        <span class="sp-cert-cta">View Certificate <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+      </div>
+    </button>
+  `;
+  };
+
+  // Render ONLY 4 featured certificates initially (saves 40 image requests on initial load)
+  featuredGrid.innerHTML = featuredItems.map((c, i) => buildCertCardHtml(c, i, true)).join("");
+  featuredGrid.querySelectorAll(".sp-cert-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      spLightbox.open(featuredItems, Number(card.dataset.idx), card);
+    });
+  });
+  bindCardSpotlight(featuredGrid);
+
+  // Populate live category counts on certificate filter tabs
+  if (filterTabs) {
+    const certCounts = enriched.reduce((acc, c) => {
+      acc[c.category] = (acc[c.category] || 0) + 1;
+      return acc;
+    }, {});
+    filterTabs.querySelectorAll(".sp-filter-tab").forEach((tab) => {
+      const f = tab.dataset.filter || "All";
+      const n = f === "All" ? enriched.length : (certCounts[f] || 0);
+      tab.innerHTML = `${escapeHtml(f)} <span class="sp-tab-count sp-tabular">${n}</span>`;
+    });
+  }
+
+  if (!archiveView || !archiveGrid) return;
+
+  let activeFilter = "All";
+  let searchQuery = "";
+  let filteredItems = enriched;
+  let hasRenderedArchive = false;
+
+  const renderArchiveList = () => {
+    const q = searchQuery.trim().toLowerCase();
+    filteredItems = enriched.filter((c) => {
+      const catOk = activeFilter === "All" || c.category === activeFilter;
+      if (!catOk) return false;
+      if (!q) return true;
+      return (
+        c.title.toLowerCase().includes(q) ||
+        c.org.toLowerCase().includes(q) ||
+        c.date.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q) ||
+        c.desc.toLowerCase().includes(q)
+      );
+    });
+
+    if (archiveCountEl) {
+      archiveCountEl.textContent = `Showing ${filteredItems.length} of ${enriched.length}`;
+    }
+
+    if (filteredItems.length === 0) {
+      archiveGrid.innerHTML = "";
+      if (archiveEmpty) archiveEmpty.hidden = false;
+      return;
+    }
+
+    if (archiveEmpty) archiveEmpty.hidden = true;
+    archiveGrid.innerHTML = filteredItems.map((c, i) => buildCertCardHtml(c, i, false)).join("");
+    archiveGrid.querySelectorAll(".sp-cert-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        spLightbox.open(filteredItems, Number(card.dataset.idx), card);
+      });
+    });
+    bindCardSpotlight(archiveGrid);
+  };
+
+  const openArchive = () => {
+    if (!hasRenderedArchive) {
+      renderArchiveList();
+      hasRenderedArchive = true;
+    }
+    archiveView.classList.add("open");
+    archiveView.setAttribute("aria-hidden", "false");
+    openBtn?.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+    if (archiveScroll) archiveScroll.scrollTop = 0;
+    setTimeout(() => closeBtn?.focus({ preventScroll: true }), 40);
+  };
+
+  const closeArchive = () => {
+    if (!archiveView.classList.contains("open")) return false;
+    archiveView.classList.remove("open");
+    archiveView.setAttribute("aria-hidden", "true");
+    openBtn?.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+    openBtn?.focus({ preventScroll: true });
+    return true;
+  };
+
+  openBtn?.addEventListener("click", openArchive);
+  closeBtn?.addEventListener("click", closeArchive);
+
+  filterTabs?.querySelectorAll(".sp-filter-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      activeFilter = tab.dataset.filter || "All";
+      filterTabs.querySelectorAll(".sp-filter-tab").forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      renderArchiveList();
+      if (archiveScroll) archiveScroll.scrollTop = 0;
+    });
   });
 
-  function closeModal() {
-    modal.classList.remove("open");
-    document.body.style.overflow = "";
+  const handleSearch = () => {
+    searchQuery = searchInput?.value || "";
+    if (searchClear) searchClear.hidden = !searchQuery;
+    renderArchiveList();
+  };
+
+  searchInput?.addEventListener("input", handleSearch);
+  searchInput?.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && searchInput.value) {
+      ev.stopPropagation();
+      ev.preventDefault();
+      searchInput.value = "";
+      handleSearch();
+    }
+  });
+  searchClear?.addEventListener("click", () => {
+    if (!searchInput) return;
+    searchInput.value = "";
+    handleSearch();
+    searchInput.focus();
+  });
+
+  resetBtn?.addEventListener("click", () => {
+    activeFilter = "All";
+    searchQuery = "";
+    if (searchInput) searchInput.value = "";
+    if (searchClear) searchClear.hidden = true;
+    filterTabs?.querySelectorAll(".sp-filter-tab").forEach((t) => {
+      const active = (t.dataset.filter || "All") === "All";
+      t.classList.toggle("active", active);
+      t.setAttribute("aria-selected", String(active));
+    });
+    renderArchiveList();
+  });
+}
+
+// ─── GALLERY BENTO SHOWCASE & FULL MASONRY ARCHIVE ────
+
+function initGalleryShowcase() {
+  const featuredGrid = document.getElementById("galleryFeaturedGrid");
+  const totalCountEl = document.getElementById("galleryTotalCount");
+  const summaryEl = document.getElementById("galleryCountSummary");
+  const openBtn = document.getElementById("openGalleryArchiveBtn");
+  const archiveView = document.getElementById("galleryArchiveView");
+  const closeBtn = document.getElementById("closeGalleryArchiveBtn");
+  const archiveGrid = document.getElementById("galleryArchiveGrid");
+  const archiveCountEl = document.getElementById("galleryArchiveCount");
+  const archiveEmpty = document.getElementById("galleryArchiveEmpty");
+  const archiveScroll = document.getElementById("galleryArchiveScroll");
+  const filterTabs = document.getElementById("galleryFilterTabs");
+  const resetBtn = document.getElementById("galleryResetFiltersBtn");
+
+  if (!featuredGrid) return;
+
+  const toLightboxItem = (g) => ({
+    img: g.src,
+    alt: g.alt || g.title || "Gallery moment",
+    title: g.title || "Innovation Journey",
+    category: g.category || "",
+    org: g.subtitle || "",
+    date: g.date || "",
+    desc: ""
+  });
+
+  const featuredItems = GALLERY_ITEMS.filter((g) => g.featured).slice(0, 5);
+  if (totalCountEl) totalCountEl.textContent = String(GALLERY_ITEMS.length);
+  if (summaryEl) {
+    summaryEl.textContent = `${GALLERY_ITEMS.length} captured moments · Showing ${featuredItems.length} featured highlights`;
   }
-  modalClose.addEventListener("click", closeModal);
-  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+  // Render ONLY 5 curated highlight photos in a balanced 4×2 asymmetric Bento grid
+  featuredGrid.innerHTML = featuredItems.map((g, idx) => `
+    <button type="button" class="sp-gallery-tile${idx === 0 ? " sp-tile-hero" : ""} reveal-up" style="--delay:${0.06 * idx}s" data-idx="${idx}" aria-label="View ${escapeHtml(g.title || g.alt)}">
+      <img src="${escapeHtml(g.src)}" alt="${escapeHtml(g.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-position:${escapeHtml(g.pos || "center center")}" onerror="handleImgError(this)" />
+      <div class="sp-img-fallback" hidden>
+        <i class="fas fa-camera" aria-hidden="true"></i>
+        <span>${escapeHtml(g.title || "Moment")}</span>
+      </div>
+      <div class="sp-tile-scrim" aria-hidden="true"></div>
+      <div class="sp-tile-caption">
+        <span class="sp-tile-meta">${escapeHtml(g.category)}${g.date ? ` <span aria-hidden="true">·</span> ${escapeHtml(g.date)}` : ""}</span>
+        <h3>${escapeHtml(g.title)}</h3>
+      </div>
+      <span class="sp-tile-expand" aria-hidden="true"><i class="fas fa-expand-alt"></i></span>
+    </button>
+  `).join("");
+
+  const featuredLightbox = featuredItems.map(toLightboxItem);
+  featuredGrid.querySelectorAll(".sp-gallery-tile").forEach((tile) => {
+    tile.addEventListener("click", () => {
+      spLightbox.open(featuredLightbox, Number(tile.dataset.idx), tile);
+    });
+  });
+
+  if (!archiveView || !archiveGrid) return;
+
+  // Populate live category counts on gallery filter tabs
+  if (filterTabs) {
+    const galCounts = GALLERY_ITEMS.reduce((acc, g) => {
+      acc[g.category] = (acc[g.category] || 0) + 1;
+      return acc;
+    }, {});
+    filterTabs.querySelectorAll(".sp-filter-tab").forEach((tab) => {
+      const f = tab.dataset.filter || "All";
+      const n = f === "All" ? GALLERY_ITEMS.length : (galCounts[f] || 0);
+      tab.innerHTML = `${escapeHtml(f)} <span class="sp-tab-count sp-tabular">${n}</span>`;
+    });
+  }
+
+  let activeFilter = "All";
+  let filteredItems = GALLERY_ITEMS;
+  let hasRenderedArchive = false;
+
+  const renderArchiveGallery = () => {
+    filteredItems = GALLERY_ITEMS.filter(
+      (g) => activeFilter === "All" || g.category === activeFilter
+    );
+
+    if (archiveCountEl) {
+      archiveCountEl.textContent = `Showing ${filteredItems.length} of ${GALLERY_ITEMS.length}`;
+    }
+
+    if (filteredItems.length === 0) {
+      archiveGrid.innerHTML = "";
+      if (archiveEmpty) archiveEmpty.hidden = false;
+      return;
+    }
+
+    if (archiveEmpty) archiveEmpty.hidden = true;
+    archiveGrid.innerHTML = filteredItems.map((g, idx) => `
+      <button type="button" class="sp-masonry-item${g.contain ? " sp-masonry-contain" : ""} sp-item-in"${idx < 12 ? ` style="--stagger:${idx * 24}ms"` : ""} data-idx="${idx}" aria-label="View ${escapeHtml(g.title || g.alt)}">
+        <img src="${escapeHtml(g.src)}" alt="${escapeHtml(g.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="handleImgError(this)" />
+        <div class="sp-img-fallback" hidden>
+          <i class="fas fa-camera" aria-hidden="true"></i>
+          <span>${escapeHtml(g.title || "Gallery Moment")}</span>
+        </div>
+        ${g.title ? `
+          <div class="sp-masonry-scrim" aria-hidden="true"></div>
+          <div class="sp-masonry-caption">
+            <span>${escapeHtml(g.category)}${g.date ? ` · ${escapeHtml(g.date)}` : ""}</span>
+            <strong>${escapeHtml(g.title)}</strong>
+          </div>
+        ` : `
+          <div class="sp-masonry-scrim sp-masonry-scrim-soft" aria-hidden="true"></div>
+          <div class="sp-masonry-hover-icon" aria-hidden="true"><i class="fas fa-expand-alt"></i></div>
+        `}
+      </button>
+    `).join("");
+
+    const lbList = filteredItems.map(toLightboxItem);
+    archiveGrid.querySelectorAll(".sp-masonry-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        spLightbox.open(lbList, Number(item.dataset.idx), item);
+      });
+    });
+  };
+
+  const openArchive = () => {
+    if (!hasRenderedArchive) {
+      renderArchiveGallery();
+      hasRenderedArchive = true;
+    }
+    archiveView.classList.add("open");
+    archiveView.setAttribute("aria-hidden", "false");
+    openBtn?.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+    if (archiveScroll) archiveScroll.scrollTop = 0;
+    setTimeout(() => closeBtn?.focus({ preventScroll: true }), 40);
+  };
+
+  const closeArchive = () => {
+    if (!archiveView.classList.contains("open")) return false;
+    archiveView.classList.remove("open");
+    archiveView.setAttribute("aria-hidden", "true");
+    openBtn?.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+    openBtn?.focus({ preventScroll: true });
+    return true;
+  };
+
+  openBtn?.addEventListener("click", openArchive);
+  closeBtn?.addEventListener("click", closeArchive);
+
+  filterTabs?.querySelectorAll(".sp-filter-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      activeFilter = tab.dataset.filter || "All";
+      filterTabs.querySelectorAll(".sp-filter-tab").forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      renderArchiveGallery();
+      if (archiveScroll) archiveScroll.scrollTop = 0;
+    });
+  });
+
+  resetBtn?.addEventListener("click", () => {
+    activeFilter = "All";
+    filterTabs?.querySelectorAll(".sp-filter-tab").forEach((t) => {
+      const active = (t.dataset.filter || "All") === "All";
+      t.classList.toggle("active", active);
+      t.setAttribute("aria-selected", String(active));
+    });
+    renderArchiveGallery();
+  });
+
+  // Global keyboard handler (Lightbox takes priority over Archive overlays)
+  document.addEventListener("keydown", (e) => {
+    if (spLightbox.isOpen()) {
+      if (e.key === "Escape") { spLightbox.close(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); spLightbox.step(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); spLightbox.step(1); }
+      return;
+    }
+    if (e.key === "Escape") {
+      if (closeArchive()) return;
+      const certOverlay = document.getElementById("certArchiveView");
+      if (certOverlay?.classList.contains("open")) {
+        certOverlay.classList.remove("open");
+        certOverlay.setAttribute("aria-hidden", "true");
+        document.getElementById("openCertArchiveBtn")?.setAttribute("aria-expanded", "false");
+        document.body.style.overflow = "";
+        document.getElementById("openCertArchiveBtn")?.focus({ preventScroll: true });
+      }
+    }
+  });
 }
 
 
@@ -491,56 +1164,199 @@ function initVoiceWelcome() {
 function initContactForm() {
   const form = document.getElementById("contactForm");
   const success = document.getElementById("formSuccess");
+  const successText = document.getElementById("formSuccessText");
+  const successWaLink = document.getElementById("successWaLink");
+  const errorBox = document.getElementById("formError");
+  const fallbackLinks = document.getElementById("formFallbackLinks");
+  const fallbackWaLink = document.getElementById("fallbackWaLink");
+  const fallbackMailLink = document.getElementById("fallbackMailLink");
+  const sendWhatsAppBtn = document.getElementById("sendWhatsAppBtn");
   const btn = document.getElementById("submitBtn");
 
-  if (!form) return;
-  form.addEventListener("submit", e => {
+  if (!form || !btn) return;
+
+  const RECIPIENT_EMAIL = "pradhansubham024@gmail.com";
+  const WHATSAPP_NUMBER = "917848049774";
+
+  const readFields = () => ({
+    name: (form.querySelector("#name")?.value || "").trim(),
+    mobile: (form.querySelector("#mobile")?.value || "").trim(),
+    email: (form.querySelector("#email")?.value || "").trim(),
+    designation: (form.querySelector("#designation")?.value || "").trim(),
+    reason: (form.querySelector("#reason")?.value || "").trim(),
+    website: (form.querySelector("#website")?.value || "").trim()
+  });
+
+  const buildClientLinks = (data) => {
+    const hasAny = data.name || data.mobile || data.email || data.designation || data.reason;
+    const waText = hasAny
+      ? [
+          "Hi Subham! I visited your portfolio and would like to connect:",
+          data.name ? `Name: ${data.name}` : "",
+          data.mobile ? `Mobile: ${data.mobile}` : "",
+          data.email ? `Email: ${data.email}` : "",
+          data.designation ? `Designation: ${data.designation}` : "",
+          data.reason ? `Message: ${data.reason}` : ""
+        ].filter(Boolean).join("\n")
+      : "Hi Subham! I visited your portfolio and would like to connect with you.";
+
+    const mailSubject = data.name
+      ? `Portfolio Connection Request from ${data.name}`
+      : "Portfolio Connection Request";
+    const mailBody = [
+      data.name ? `Name: ${data.name}` : "",
+      data.mobile ? `Mobile: ${data.mobile}` : "",
+      data.email ? `Email: ${data.email}` : "",
+      data.designation ? `Designation: ${data.designation}` : "",
+      "",
+      data.reason || ""
+    ].filter((line, idx, arr) => line !== "" || (idx > 0 && arr[idx - 1] !== "")).join("\n");
+
+    return {
+      whatsappUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`,
+      mailtoUrl: `mailto:${encodeURIComponent(RECIPIENT_EMAIL)}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`
+    };
+  };
+
+  const syncWhatsAppButton = () => {
+    if (!sendWhatsAppBtn) return;
+    sendWhatsAppBtn.href = buildClientLinks(readFields()).whatsappUrl;
+  };
+
+  const showError = (msg, links = null) => {
+    if (errorBox) {
+      errorBox.textContent = msg;
+      errorBox.classList.add("show");
+    }
+    if (fallbackLinks && links) {
+      if (fallbackWaLink && links.whatsappUrl) fallbackWaLink.href = links.whatsappUrl;
+      if (fallbackMailLink && links.mailtoUrl) fallbackMailLink.href = links.mailtoUrl;
+      fallbackLinks.hidden = false;
+    }
+  };
+
+  const clearFeedback = () => {
+    if (errorBox) {
+      errorBox.textContent = "";
+      errorBox.classList.remove("show");
+    }
+    if (fallbackLinks) fallbackLinks.hidden = true;
+  };
+
+  const resetBtn = () => {
+    btn.innerHTML = '<span>Send Message</span><i class="fas fa-paper-plane"></i>';
+    btn.disabled = false;
+  };
+
+  form.addEventListener("input", () => {
+    clearFeedback();
+    syncWhatsAppButton();
+  });
+  syncWhatsAppButton();
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+    clearFeedback();
+    if (success) success.classList.remove("show");
+
+    const data = readFields();
+    const clientLinks = buildClientLinks(data);
+
+    if (data.name.length < 2) {
+      showError("Please enter your name (at least 2 characters).");
+      return;
+    }
+    const digits = (data.mobile.match(/\d/g) || []).length;
+    if (digits < 7 || digits > 15) {
+      showError("Please enter a valid mobile number.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      showError("Please enter a valid email address.");
+      return;
+    }
+    if (data.designation.length < 2) {
+      showError("Please enter your designation or role.");
+      return;
+    }
+    if (data.reason.length < 5) {
+      showError("Please share a short message about how we can connect.");
+      return;
+    }
+
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Sending...</span>';
     btn.disabled = true;
 
-    const formData = new FormData(form);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(data)
+      });
 
-    fetch(form.action, {
-      method: "POST",
-      body: formData,
-      headers: {
-        'Accept': 'application/json'
-      }
-    }).then(response => {
-      if (response.ok) {
-        btn.innerHTML = '<span>Send Message</span><i class="fas fa-paper-plane"></i>';
-        btn.disabled = false;
-        success.classList.add("show");
+      const payload = await response.json().catch(() => ({}));
+      const finalWaUrl = payload.whatsappUrl || clientLinks.whatsappUrl;
+      const finalMailUrl = payload.mailtoUrl || clientLinks.mailtoUrl;
+
+      if (response.ok && payload.delivered) {
+        const sentEmail = Boolean(payload.emailDelivered);
+        const sentWa = Boolean(payload.whatsappDelivered);
+
+        if (successText) {
+          if (sentEmail && sentWa) {
+            successText.textContent = `Message sent to both ${RECIPIENT_EMAIL} and WhatsApp (+91 7848049774)!`;
+          } else if (sentWa && !sentEmail) {
+            successText.textContent = `Message sent to WhatsApp (+91 7848049774)! You can also send it via email below.`;
+          } else {
+            successText.textContent = `Message sent directly to ${RECIPIENT_EMAIL}! I'll get back to you soon.`;
+          }
+        }
+        if (successWaLink) {
+          successWaLink.hidden = sentWa;
+          successWaLink.href = finalWaUrl;
+        }
+        if (success) success.classList.add("show");
         form.reset();
+        syncWhatsAppButton();
+        resetBtn();
 
-        // Voice Thank You Message
-        if ('speechSynthesis' in window) {
-          const nameInput = formData.get('name') || "there";
-          const msg = new SpeechSynthesisUtterance(`Thank you for reaching out, ${nameInput}. Your message has been successfully sent! I will get back to you as soon as possible.`);
+        if ("speechSynthesis" in window) {
+          const msg = new SpeechSynthesisUtterance(
+            sentEmail && sentWa
+              ? `Thank you for reaching out, ${data.name}. Your message has been sent to Subham's email and WhatsApp.`
+              : `Thank you for reaching out, ${data.name}. Your message has been sent to Subham Pradhan.`
+          );
           msg.rate = 1;
           msg.pitch = 1;
-
           const voices = window.speechSynthesis.getVoices();
           if (voices.length > 0) {
-            const enVoice = voices.find(v => v.lang.includes('en') && v.name.includes('Female')) || voices.find(v => v.lang.includes('en')) || voices[0];
-            msg.voice = enVoice;
+            msg.voice =
+              voices.find((v) => v.lang.includes("en") && v.name.includes("Female")) ||
+              voices.find((v) => v.lang.includes("en")) ||
+              voices[0];
           }
           window.speechSynthesis.speak(msg);
         }
-
-        setTimeout(() => success.classList.remove("show"), 5000);
-      } else {
-        throw new Error("Form response was not ok");
+        return;
       }
-    }).catch(error => {
-      console.error(error);
-      btn.innerHTML = '<span>Error sending</span><i class="fas fa-exclamation-triangle"></i>';
-      setTimeout(() => {
-        btn.innerHTML = '<span>Send Message</span><i class="fas fa-paper-plane"></i>';
-        btn.disabled = false;
-      }, 4000);
-    });
+
+      showError(
+        payload.error ||
+          "Could not send directly via email right now. Please send immediately using WhatsApp or your email app below.",
+        { whatsappUrl: finalWaUrl, mailtoUrl: finalMailUrl }
+      );
+      resetBtn();
+    } catch (err) {
+      console.error(err);
+      showError(
+        "Network error while sending email. You can send this exact message immediately via WhatsApp or your email app below.",
+        clientLinks
+      );
+      resetBtn();
+    }
   });
 }
 
@@ -607,7 +1423,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const typedEl = document.getElementById("typedText");
   if (typedEl) new TypeWriter(typedEl, TYPED_STRINGS);
 
+  spLightbox.init();
   renderCertificates();
+  initGalleryShowcase();
   initScrollReveal();
   initContactForm();
   initResumeModal();
@@ -755,10 +1573,190 @@ document.addEventListener('DOMContentLoaded', () => {
   // to keep the website steady without shaking or distracting animations.
 });
 
-// --- Reveal Hero Section (called from intro.js) ---
-window.revealHero = () => {
-  if (typeof gsap !== 'undefined') {
-    gsap.set(".hero", { opacity: 1, visibility: "visible" });
-    gsap.set(".hero-left, .hero-right", { opacity: 1, visibility: "visible" });
+// --- Reveal Hero Section & Interactive Spotlight ---
+(function initHeroEnhancements() {
+  const heroSection = document.getElementById("home");
+
+  const triggerEnter = () => {
+    const hero = document.getElementById("home");
+    if (!hero) return;
+    hero.style.opacity = "1";
+    hero.style.visibility = "visible";
+    requestAnimationFrame(() => hero.classList.add("hx-entered"));
+  };
+
+  window.revealHero = () => {
+    triggerEnter();
+  };
+
+  const setup = () => {
+    const hero = document.getElementById("home");
+    if (!hero) return;
+
+    // Reveal immediately if no active intro overlay, otherwise also reveal softly as fallback
+    const intro = document.getElementById("intro-overlay");
+    if (!intro || intro.style.display === "none") {
+      triggerEnter();
+    } else {
+      setTimeout(triggerEnter, 4200);
+    }
+
+    // Lightweight mouse-following spotlight (desktop fine pointers only)
+    const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!finePointer || reducedMotion) return;
+
+    let rafId = null;
+    let targetX = 72;
+    let targetY = 44;
+
+    hero.addEventListener("pointermove", (e) => {
+      const rect = hero.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      targetX = ((e.clientX - rect.left) / rect.width) * 100;
+      targetY = ((e.clientY - rect.top) / rect.height) * 100;
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        hero.style.setProperty("--hx-mx", `${targetX.toFixed(1)}%`);
+        hero.style.setProperty("--hx-my", `${targetY.toFixed(1)}%`);
+        rafId = null;
+      });
+    }, { passive: true });
+  };
+
+  if (heroSection && document.readyState !== "loading") {
+    setup();
+  } else {
+    document.addEventListener("DOMContentLoaded", setup, { once: true });
   }
-};
+})();
+
+// --- Contact Section Floating WhatsApp Button ---
+(function initWhatsAppFloat() {
+  const setup = () => {
+    const contactSection = document.getElementById('contact');
+    const waBtn = document.getElementById('whatsappFloatBtn');
+    if (!contactSection || !waBtn) return;
+
+    if (!('IntersectionObserver' in window)) {
+      waBtn.classList.add('visible');
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const inView = entries.some((entry) => entry.isIntersecting);
+        waBtn.classList.toggle('visible', inView);
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(contactSection);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setup, { once: true });
+  } else {
+    setup();
+  }
+})();
+
+// --- Global Award-Grade Interactions (Scroll Progress, Timeline Fill, 3D Tilt, Magnetic Buttons) ---
+(function initPortfolioInteractions() {
+  const setup = () => {
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+
+    // 1. Scroll progress bar + timeline progress lines
+    const progressBar = document.getElementById("scrollProgressBar");
+    const timelines = Array.from(document.querySelectorAll("[data-timeline]"));
+    let scrollRaf = null;
+
+    const updateScrollVisuals = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (progressBar && docHeight > 0) {
+        const pct = Math.min(Math.max(scrollTop / docHeight, 0), 1);
+        progressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
+      }
+
+      const vh = window.innerHeight || 800;
+      timelines.forEach((tl) => {
+        const bar = tl.querySelector(".sp-timeline-progress");
+        if (!bar) return;
+        const rect = tl.getBoundingClientRect();
+        const start = vh * 0.85;
+        const total = rect.height + vh * 0.25;
+        const progress = Math.min(Math.max((start - rect.top) / Math.max(total, 1), 0), 1);
+        bar.style.transform = `scaleY(${progress.toFixed(4)})`;
+      });
+
+      scrollRaf = null;
+    };
+
+    window.addEventListener("scroll", () => {
+      if (scrollRaf !== null) return;
+      scrollRaf = requestAnimationFrame(updateScrollVisuals);
+    }, { passive: true });
+    updateScrollVisuals();
+
+    // Sync mobile menu aria-expanded
+    const hamburger = document.getElementById("hamburger");
+    const navLinks = document.getElementById("navLinks");
+    if (hamburger && navLinks) {
+      hamburger.addEventListener("click", () => {
+        const isOpen = navLinks.classList.contains("open");
+        hamburger.setAttribute("aria-expanded", String(isOpen));
+      });
+    }
+
+    if (reducedMotion || !finePointer) return;
+
+    // 2. Subtle 3D tilt on featured cards & portraits
+    document.querySelectorAll("[data-tilt]").forEach((card) => {
+      let rafId = null;
+      let rx = 0, ry = 0;
+
+      card.addEventListener("pointermove", (e) => {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        rx = -py * 5;
+        ry = px * 5;
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(() => {
+          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+          rafId = null;
+        });
+      }, { passive: true });
+
+      card.addEventListener("pointerleave", () => {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        card.style.transform = "";
+      });
+    });
+
+    // 3. Subtle magnetic pull on primary buttons
+    document.querySelectorAll("[data-magnetic]").forEach((btn) => {
+      btn.addEventListener("pointermove", (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = (e.clientX - rect.left - rect.width / 2) * 0.14;
+        const y = (e.clientY - rect.top - rect.height / 2) * 0.18;
+        btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      }, { passive: true });
+
+      btn.addEventListener("pointerleave", () => {
+        btn.style.transform = "";
+      });
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setup, { once: true });
+  } else {
+    setup();
+  }
+})();

@@ -105,7 +105,11 @@ export class PcmStreamPlayer {
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext })
           .webkitAudioContext;
-      this.ctx = new AudioCtx({ sampleRate: this.sampleRate });
+      try {
+        this.ctx = new AudioCtx({ sampleRate: this.sampleRate });
+      } catch {
+        this.ctx = new AudioCtx();
+      }
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 128;
       this.analyser.smoothingTimeConstant = 0.78;

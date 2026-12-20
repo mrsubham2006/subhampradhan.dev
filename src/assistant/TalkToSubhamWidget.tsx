@@ -10,23 +10,59 @@ import {
   Mic,
   MicOff,
   PhoneOff,
+  Play,
   RefreshCw,
+  RotateCcw,
   Send,
   Sparkles,
   Square,
   Trash2,
   Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { AiOrb } from './AiOrb';
 import {
-  PORTFOLIO_NAV_CHIPS,
-  SUGGESTED_QUESTIONS,
   detectClientSections,
   getFollowUpSuggestions,
+  getNavChips,
+  getSuggestedQuestions,
 } from './knowledge';
 import { useGeminiLive } from './useGeminiLive';
-import type { AssistantMode, AssistantStatusResponse, ChatMessage, SectionLink } from './types';
+import { useTtsPlayer } from './useTtsPlayer';
+import type {
+  AssistantLanguage,
+  AssistantMode,
+  AssistantStatusResponse,
+  ChatMessage,
+  SectionLink,
+} from './types';
+
+const LANG_STORAGE_KEY = 'subham-ai-lang';
+const AVATAR_SRC = '/subham.jpeg';
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  continuous: boolean;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((ev: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+}
+
+function readInitialLanguage(): AssistantLanguage {
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'en' || saved === 'hi' || saved === 'or' || saved === 'auto') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'auto';
+}
 
 function formatDuration(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);
@@ -38,19 +74,65 @@ function createId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function getSpeechLang(language: AssistantLanguage): string {
+  if (language === 'hi') return 'hi-IN';
+  if (language === 'or') return 'or-IN';
+  return 'en-IN';
+}
+
+/**
+ * Extracts completed sentence chunks from a streaming reply so TTS can start
+ * speaking early while the rest of the text keeps streaming.
+ */
+function extractReadySentences(
+  fullText: string,
+  spokenCursor: number
+): { sentences: string[]; nextCursor: number } {
+  const remainder = fullText.slice(spokenCursor);
+  const sentences: string[] = [];
+  let cursor = spokenCursor;
+
+  // Match sentence endings across English (.!?) and Devanagari/Odia (।)
+  const boundaryRe = /[^.!?।\n]+[.!?।](?=\s|$)/g;
+  let match: RegExpExecArray | null;
+  while ((match = boundaryRe.exec(remainder)) !== null) {
+    const candidate = match[0].trim();
+    if (candidate.length >= 16) {
+      sentences.push(candidate);
+      cursor = spokenCursor + match.index + match[0].length;
+    }
+  }
+  return { sentences, nextCursor: cursor };
+}
+
 export const TalkToSubhamWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [mode, setMode] = useState<AssistantMode>('voice');
+  const [mode, setMode] = useState<AssistantMode>('text');
+  const [language, setLanguage] = useState<AssistantLanguage>(readInitialLanguage);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [textLoading, setTextLoading] = useState(false);
+  const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
   const [textError, setTextError] = useState<string | null>(null);
+  const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [serviceStatus, setServiceStatus] = useState<AssistantStatusResponse | null>(null);
+  const [dictating, setDictating] = useState(false);
 
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const launchBtnRef = useRef<HTMLButtonElement | null>(null);
+  const chatAbortRef = useRef<AbortController | null>(null);
+  const inFlightPromptRef = useRef<string>('');
+  const activeStreamIdRef = useRef<string | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const messagesRef = useRef<ChatMessage[]>(messages);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  const tts = useTtsPlayer();
 
   const upsertTranscript = useCallback(
     (role: 'user' | 'assistant', chunk: string, isNewTurn: boolean) => {
@@ -89,18 +171,66 @@ export const TalkToSubhamWidget: React.FC = () => {
         if (!m.streaming) return m;
         const sections =
           m.role === 'assistant' && !m.sections?.length
-            ? detectClientSections(m.text)
+            ? detectClientSections(m.text, language)
             : m.sections;
         return { ...m, streaming: false, sections };
       })
     );
-  }, []);
+  }, [language]);
 
   const live = useGeminiLive({
     messages,
+    language,
     onUpsertTranscript: upsertTranscript,
     onFinalizeStreaming: finalizeStreaming,
   });
+
+  const handleLanguageChange = useCallback(
+    (nextLang: AssistantLanguage) => {
+      setLanguage(nextLang);
+      try {
+        window.localStorage.setItem(LANG_STORAGE_KEY, nextLang);
+      } catch {
+        // Ignore storage errors
+      }
+      live.notifyLanguageChange(nextLang);
+    },
+    [live]
+  );
+
+  const stopDictation = useCallback(() => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.abort();
+      } catch {
+        // Ignore
+      }
+      recognitionRef.current = null;
+    }
+    setDictating(false);
+  }, []);
+
+  const cancelActiveChatRequest = useCallback(() => {
+    if (chatAbortRef.current) {
+      chatAbortRef.current.abort();
+      chatAbortRef.current = null;
+    }
+    const prevId = activeStreamIdRef.current;
+    activeStreamIdRef.current = null;
+    inFlightPromptRef.current = '';
+    setStreamingMsgId(null);
+    setTextLoading(false);
+    if (prevId) {
+      setMessages((prev) =>
+        prev.map((m) => (m.id === prevId && m.streaming ? { ...m, streaming: false } : m))
+      );
+    }
+  }, []);
+
+  const stopGeneration = useCallback(() => {
+    cancelActiveChatRequest();
+    tts.stop();
+  }, [cancelActiveChatRequest, tts]);
 
   // Check server configuration status when opening modal
   useEffect(() => {
@@ -124,6 +254,15 @@ export const TalkToSubhamWidget: React.FC = () => {
     scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, textLoading, live.isAiSpeaking]);
 
+  const handleClose = useCallback(() => {
+    stopDictation();
+    cancelActiveChatRequest();
+    tts.stop();
+    live.stopSession();
+    setIsOpen(false);
+    window.setTimeout(() => launchBtnRef.current?.focus(), 0);
+  }, [cancelActiveChatRequest, live, stopDictation, tts]);
+
   // Keyboard Escape handler & body scroll lock
   useEffect(() => {
     if (!isOpen) return;
@@ -140,36 +279,54 @@ export const TalkToSubhamWidget: React.FC = () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  });
-
-  const handleClose = useCallback(() => {
-    live.stopSession();
-    setIsOpen(false);
-    window.setTimeout(() => launchBtnRef.current?.focus(), 0);
-  }, [live]);
+  }, [handleClose, isOpen]);
 
   const handleModeSwitch = useCallback(
     (nextMode: AssistantMode) => {
       if (nextMode === mode) return;
+      stopDictation();
+      tts.stop();
       if (nextMode === 'text' && live.connectionState !== 'disconnected') {
         live.stopSession();
       }
+      if (nextMode === 'voice') {
+        cancelActiveChatRequest();
+      }
       setMode(nextMode);
       setTextError(null);
+      setLastFailedPrompt(null);
       if (nextMode === 'text') {
         window.setTimeout(() => inputRef.current?.focus(), 60);
       }
     },
-    [live, mode]
+    [cancelActiveChatRequest, live, mode, stopDictation, tts]
   );
 
   const sendTextMessage = useCallback(
-    async (rawText: string) => {
+    async (rawText: string, options?: { isRetry?: boolean }) => {
       const prompt = rawText.trim();
-      if (!prompt || textLoading) return;
+      if (!prompt) return;
+
+      // Prevent duplicate accidental submissions of the exact same prompt while in flight
+      if (!options?.isRetry && inFlightPromptRef.current === prompt.toLowerCase() && textLoading) {
+        return;
+      }
+
+      // Cancel any previous ongoing request & outdated audio before starting the new turn
+      stopDictation();
+      cancelActiveChatRequest();
+      tts.stop();
 
       setTextError(null);
+      setLastFailedPrompt(null);
       setDraft('');
+
+      const historyPayload = messagesRef.current
+        .filter((m) => !m.error && m.text.trim().length > 0)
+        .slice(-8)
+        .map((m) => ({ role: m.role, text: m.text }));
+
+      const assistantMsgId = createId();
       const userMsg: ChatMessage = {
         id: createId(),
         role: 'user',
@@ -177,58 +334,360 @@ export const TalkToSubhamWidget: React.FC = () => {
         timestamp: Date.now(),
         source: 'text',
       };
+      const placeholderAssistant: ChatMessage = {
+        id: assistantMsgId,
+        role: 'assistant',
+        text: '',
+        timestamp: Date.now(),
+        source: 'text',
+        streaming: true,
+      };
 
-      const historyPayload = messages
-        .filter((m) => m.text.trim().length > 0)
-        .slice(-10)
-        .map((m) => ({ role: m.role, text: m.text }));
+      setMessages((prev) =>
+        options?.isRetry
+          ? [...prev.filter((m) => !m.error), placeholderAssistant]
+          : [...prev, userMsg, placeholderAssistant]
+      );
 
-      setMessages((prev) => [...prev, userMsg]);
+      const controller = new AbortController();
+      chatAbortRef.current = controller;
+      inFlightPromptRef.current = prompt.toLowerCase();
+      activeStreamIdRef.current = assistantMsgId;
+      setStreamingMsgId(assistantMsgId);
       setTextLoading(true);
+      tts.resetMessageQueue(assistantMsgId);
+
+      let accumulatedText = '';
+      let spokenCursor = 0;
+      let latestSections: SectionLink[] = [];
+      let receivedMeta = false;
+      let streamFailed = false;
+
+      // Safety client timeout (24s) so the UI never hangs forever
+      const clientTimeout = window.setTimeout(() => {
+        if (chatAbortRef.current === controller) {
+          controller.abort();
+        }
+      }, 24_000);
 
       try {
         const res = await fetch('/api/assistant/chat', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: prompt, history: historyPayload }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          setTextError(
-            data?.error || 'Could not get a response from SUBHAM AI right now. Please try again.'
-          );
-          return;
-        }
-        const replyText = typeof data?.reply === 'string' ? data.reply.trim() : '';
-        if (!replyText) {
-          setTextError('SUBHAM AI returned an empty reply. Please try again.');
-          return;
-        }
-        const sections: SectionLink[] = Array.isArray(data?.sections)
-          ? data.sections.filter(
-              (s: unknown): s is SectionLink =>
-                Boolean(s && typeof (s as SectionLink).id === 'string' && typeof (s as SectionLink).label === 'string')
-            )
-          : detectClientSections(`${prompt} ${replyText}`);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: createId(),
-            role: 'assistant',
-            text: replyText,
-            timestamp: Date.now(),
-            source: 'text',
-            sections,
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'text/event-stream',
           },
-        ]);
-      } catch {
-        setTextError('Network issue while contacting SUBHAM AI. Please check your connection.');
+          body: JSON.stringify({
+            message: prompt,
+            history: historyPayload,
+            language,
+            stream: true,
+          }),
+          signal: controller.signal,
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          const errMsg =
+            errData?.error ||
+            (language === 'or'
+              ? 'ବର୍ତ୍ତମାନ SUBHAM AI ରୁ ଉତ୍ତର ମିଳିପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।'
+              : language === 'hi'
+                ? 'अभी SUBHAM AI से जवाब नहीं मिल सका। कृपया दोबारा प्रयास करें।'
+                : 'Could not get a response from SUBHAM AI right now. Please try again.');
+          streamFailed = true;
+          setTextError(errMsg);
+          setLastFailedPrompt(prompt);
+          setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
+          return;
+        }
+
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('text/event-stream') && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            if (activeStreamIdRef.current !== assistantMsgId) {
+              await reader.cancel().catch(() => {});
+              return;
+            }
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const frames = buffer.split('\n\n');
+            buffer = frames.pop() || '';
+
+            for (const frame of frames) {
+              if (!frame.trim()) continue;
+              let eventName = 'message';
+              let dataLine = '';
+              for (const line of frame.split('\n')) {
+                if (line.startsWith('event:')) eventName = line.slice(6).trim();
+                else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
+              }
+              if (!dataLine) continue;
+
+              let parsed: {
+                text?: string;
+                reply?: string;
+                sections?: SectionLink[];
+                cached?: boolean;
+                offTopic?: boolean;
+                latencyMs?: number;
+                error?: string;
+              } = {};
+              try {
+                parsed = JSON.parse(dataLine);
+              } catch {
+                continue;
+              }
+
+              if (eventName === 'meta') {
+                receivedMeta = true;
+                if (Array.isArray(parsed.sections)) {
+                  latestSections = parsed.sections;
+                }
+              } else if (eventName === 'delta' && parsed.text) {
+                accumulatedText += parsed.text;
+                const snapshot = accumulatedText;
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === assistantMsgId
+                      ? { ...m, text: snapshot, streaming: true }
+                      : m
+                  )
+                );
+
+                // Start synthesizing first completed sentence immediately (without blocking text)
+                if (!tts.muted && !parsed.offTopic && serviceStatus?.ttsReady !== false) {
+                  const { sentences, nextCursor } = extractReadySentences(
+                    snapshot,
+                    spokenCursor
+                  );
+                  if (sentences.length > 0) {
+                    spokenCursor = nextCursor;
+                    for (const sentence of sentences) {
+                      tts.enqueueSentenceChunk(assistantMsgId, sentence, language);
+                    }
+                  }
+                }
+              } else if (eventName === 'done') {
+                const finalText = (parsed.reply || accumulatedText).trim();
+                const finalSections = Array.isArray(parsed.sections)
+                  ? parsed.sections
+                  : latestSections.length > 0
+                    ? latestSections
+                    : parsed.offTopic
+                      ? []
+                      : detectClientSections(`${prompt} ${finalText}`, language);
+
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === assistantMsgId
+                      ? {
+                          ...m,
+                          text: finalText,
+                          streaming: false,
+                          sections: finalSections,
+                          cached: Boolean(parsed.cached),
+                          offTopic: Boolean(parsed.offTopic),
+                          latencyMs: parsed.latencyMs,
+                        }
+                      : m
+                  )
+                );
+
+                // Speak any trailing phrase that didn't end with punctuation before `done`
+                if (!tts.muted && serviceStatus?.ttsReady !== false) {
+                  const trailing = finalText.slice(spokenCursor).trim();
+                  if (trailing.length >= 3) {
+                    tts.enqueueSentenceChunk(assistantMsgId, trailing, language);
+                  }
+                }
+              } else if (eventName === 'error') {
+                streamFailed = true;
+                setTextError(
+                  parsed.error ||
+                    'Could not complete the response. Please try again.'
+                );
+                setLastFailedPrompt(prompt);
+                if (!accumulatedText.trim()) {
+                  setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
+                } else {
+                  setMessages((prev) =>
+                    prev.map((m) =>
+                      m.id === assistantMsgId ? { ...m, streaming: false } : m
+                    )
+                  );
+                }
+              }
+            }
+          }
+
+          // Ensure placeholder is finalized if stream ended cleanly without explicit `done`
+          if (!streamFailed && activeStreamIdRef.current === assistantMsgId) {
+            if (!accumulatedText.trim() && !receivedMeta) {
+              setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
+              setTextError('SUBHAM AI returned an empty response. Please try again.');
+              setLastFailedPrompt(prompt);
+            } else {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMsgId && m.streaming
+                    ? {
+                        ...m,
+                        streaming: false,
+                        sections:
+                          m.sections?.length
+                            ? m.sections
+                            : detectClientSections(`${prompt} ${m.text}`, language),
+                      }
+                    : m
+                )
+              );
+            }
+          }
+        } else {
+          // Non-SSE JSON fallback
+          const data = await res.json().catch(() => ({}));
+          const replyText = typeof data?.reply === 'string' ? data.reply.trim() : '';
+          if (!replyText) {
+            setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
+            setTextError('SUBHAM AI returned an empty reply. Please try again.');
+            setLastFailedPrompt(prompt);
+            return;
+          }
+          const sections: SectionLink[] = Array.isArray(data?.sections)
+            ? data.sections
+            : detectClientSections(`${prompt} ${replyText}`, language);
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantMsgId
+                ? {
+                    ...m,
+                    text: replyText,
+                    streaming: false,
+                    sections,
+                    cached: Boolean(data?.cached),
+                    offTopic: Boolean(data?.offTopic),
+                    latencyMs: data?.latencyMs,
+                  }
+                : m
+            )
+          );
+          if (!tts.muted && serviceStatus?.ttsReady !== false) {
+            void tts.speakMessage(assistantMsgId, replyText, language);
+          }
+        }
+      } catch (err) {
+        if ((err as Error)?.name === 'AbortError') {
+          if (activeStreamIdRef.current === assistantMsgId) {
+            // Timed out or aborted externally
+            if (!accumulatedText.trim()) {
+              setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
+            } else {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMsgId ? { ...m, streaming: false } : m
+                )
+              );
+            }
+          }
+          return;
+        }
+        setTextError(
+          language === 'or'
+            ? 'SUBHAM AI ସହ ଯୋଗାଯୋଗ ବେଳେ ନେଟୱାର୍କ ସମସ୍ୟା ଆସିଲା। ଦୟାକରି କନେକ୍ସନ୍ ଯାଞ୍ଚ କରନ୍ତୁ।'
+            : language === 'hi'
+              ? 'SUBHAM AI से संपर्क करते समय नेटवर्क समस्या आई। कृपया कनेक्शन जांचें।'
+              : 'Network issue while contacting SUBHAM AI. Please check your connection and retry.'
+        );
+        setLastFailedPrompt(prompt);
+        setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
       } finally {
-        setTextLoading(false);
+        window.clearTimeout(clientTimeout);
+        if (chatAbortRef.current === controller) {
+          chatAbortRef.current = null;
+        }
+        if (activeStreamIdRef.current === assistantMsgId) {
+          activeStreamIdRef.current = null;
+          inFlightPromptRef.current = '';
+          setStreamingMsgId(null);
+          setTextLoading(false);
+        }
       }
     },
-    [messages, textLoading]
+    [
+      cancelActiveChatRequest,
+      language,
+      serviceStatus?.ttsReady,
+      stopDictation,
+      textLoading,
+      tts,
+    ]
   );
+
+  const handleToggleDictation = useCallback(() => {
+    if (dictating) {
+      stopDictation();
+      return;
+    }
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecognitionLike;
+      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+
+    if (!SpeechRec) {
+      // Seamless fallback to Gemini Live voice mode when SpeechRecognition isn't available
+      handleModeSwitch('voice');
+      return;
+    }
+
+    setTextError(null);
+    tts.stop();
+    try {
+      const rec = new SpeechRec();
+      rec.lang = getSpeechLang(language);
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.continuous = false;
+      recognitionRef.current = rec;
+      setDictating(true);
+
+      rec.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript?.trim() || '';
+        stopDictation();
+        if (transcript) {
+          void sendTextMessage(transcript);
+        }
+      };
+      rec.onerror = (event) => {
+        stopDictation();
+        const code = event?.error || '';
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          setTextError(
+            language === 'or'
+              ? 'ମାଇକ୍ରୋଫୋନ୍ ଅନୁମତି ମିଳିଲା ନାହିଁ। ଦୟାକରି ବ୍ରାଉଜର୍ ସେଟିଂ ଯାଞ୍ଚ କରନ୍ତୁ ବା ଟାଇପ୍ କରି ପଚାରନ୍ତୁ।'
+              : language === 'hi'
+                ? 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया ब्राउज़र सेटिंग जांचें या टाइप करके पूछें।'
+                : 'Microphone permission was denied. Allow microphone access in your browser or type your question.'
+          );
+        }
+      };
+      rec.onend = () => {
+        setDictating(false);
+        recognitionRef.current = null;
+      };
+      rec.start();
+    } catch {
+      stopDictation();
+      handleModeSwitch('voice');
+    }
+  }, [dictating, handleModeSwitch, language, sendTextMessage, stopDictation, tts]);
 
   const handleSuggestionClick = useCallback(
     (question: string) => {
@@ -250,9 +709,13 @@ export const TalkToSubhamWidget: React.FC = () => {
   );
 
   const handleClearConversation = useCallback(() => {
+    stopDictation();
+    cancelActiveChatRequest();
+    tts.clearCache();
     setMessages([]);
     setTextError(null);
-  }, []);
+    setLastFailedPrompt(null);
+  }, [cancelActiveChatRequest, stopDictation, tts]);
 
   const handleCopy = useCallback(async (id: string, text: string) => {
     try {
@@ -283,26 +746,47 @@ export const TalkToSubhamWidget: React.FC = () => {
 
   const lastAssistantMessage = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i--) {
-      if (messages[i].role === 'assistant' && !messages[i].streaming) {
+      if (messages[i].role === 'assistant' && !messages[i].streaming && !messages[i].error) {
         return messages[i].text;
       }
     }
     return '';
   }, [messages]);
 
+  const isHi = language === 'hi';
+  const isOr = language === 'or';
+  const navChips = useMemo(() => getNavChips(language), [language]);
+  const suggestedQuestions = useMemo(() => getSuggestedQuestions(language), [language]);
+
   const followUps = useMemo(
-    () => (lastAssistantMessage ? getFollowUpSuggestions(lastAssistantMessage) : []),
-    [lastAssistantMessage]
+    () => (lastAssistantMessage ? getFollowUpSuggestions(lastAssistantMessage, language) : []),
+    [language, lastAssistantMessage]
   );
 
   const statusLabel =
     live.connectionState === 'connected'
-      ? 'Live'
+      ? isOr
+        ? 'ଲାଇଭ୍'
+        : isHi
+          ? 'लाइव'
+          : 'Live'
       : live.connectionState === 'connecting'
-        ? 'Connecting'
+        ? isOr
+          ? 'ଯୋଡ଼ୁଛି'
+          : isHi
+            ? 'जुड़ रहा है'
+            : 'Connecting'
         : live.connectionState === 'error'
-          ? 'Offline'
-          : 'Standby';
+          ? isOr
+            ? 'ଅଫଲାଇନ୍'
+            : isHi
+              ? 'ऑफ़लाइन'
+              : 'Offline'
+          : isOr
+            ? 'ପ୍ରସ୍ତୁତ'
+            : isHi
+              ? 'तैयार'
+              : 'Online';
 
   const statusTone =
     live.connectionState === 'connected'
@@ -311,10 +795,18 @@ export const TalkToSubhamWidget: React.FC = () => {
         ? 'warn'
         : live.connectionState === 'error'
           ? 'err'
-          : 'idle';
+          : 'ok';
 
   const displayOrbState =
-    mode === 'text' && textLoading ? 'thinking' : live.orbState;
+    mode === 'text'
+      ? tts.isPlaying
+        ? 'speaking'
+        : textLoading
+          ? 'thinking'
+          : 'idle'
+      : live.orbState;
+
+  const avatarUrl = serviceStatus?.avatarUrl || AVATAR_SRC;
 
   return (
     <div className="subham-ai-root">
@@ -328,8 +820,9 @@ export const TalkToSubhamWidget: React.FC = () => {
           aria-label="Open Talk to Subham AI voice assistant"
         >
           <span className="sai-launcher-glow" aria-hidden="true" />
-          <span className="sai-launcher-icon" aria-hidden="true">
-            <Sparkles size={17} strokeWidth={2.2} />
+          <span className="sai-launcher-avatar" aria-hidden="true">
+            <img src={avatarUrl} alt="" />
+            <span className="sai-online-dot" />
           </span>
           <span className="sai-launcher-text">Talk to Subham</span>
         </button>
@@ -354,28 +847,62 @@ export const TalkToSubhamWidget: React.FC = () => {
             {/* Header */}
             <header className="sai-header">
               <div className="sai-brand">
-                <div className="sai-brand-mark" aria-hidden="true">
-                  <Sparkles size={16} strokeWidth={2.2} />
+                <div className="sai-avatar-wrap" aria-hidden="true">
+                  <img src={avatarUrl} alt="Subham Pradhan" className="sai-avatar-img" />
+                  <span
+                    className={`sai-avatar-status${
+                      textLoading || live.connectionState === 'connecting'
+                        ? ' busy'
+                        : tts.isPlaying || live.isAiSpeaking
+                          ? ' speaking'
+                          : ''
+                    }`}
+                  />
                 </div>
                 <div>
                   <div className="sai-brand-title">SUBHAM AI</div>
-                  <div className="sai-brand-sub">Talk to Subham · Portfolio Companion</div>
+                  <div className="sai-brand-sub">
+                    {isOr
+                      ? 'ଶୁଭମଙ୍କ ବ୍ୟକ୍ତିଗତ ପୋର୍ଟଫୋଲିଓ ଆସିଷ୍ଟାଣ୍ଟ'
+                      : isHi
+                        ? 'शुभम का पर्सनल पोर्टफोलियो असिस्टेंट'
+                        : "Subham Pradhan's Personal Portfolio Assistant"}
+                  </div>
                 </div>
               </div>
 
               <div className="sai-header-controls">
+                {/* Language switcher (Auto / English / Hindi / Odia) */}
+                <div className="sai-lang-switch" role="group" aria-label="Language">
+                  {([
+                    { id: 'auto', label: 'Auto' },
+                    { id: 'en', label: 'EN' },
+                    { id: 'hi', label: 'हिं' },
+                    { id: 'or', label: 'ଓଡ଼ି' },
+                  ] as const).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`sai-lang-btn${language === opt.id ? ' active' : ''}`}
+                      onClick={() => handleLanguageChange(opt.id)}
+                      aria-pressed={language === opt.id}
+                      title={
+                        opt.id === 'auto'
+                          ? 'Auto (English / Hindi / Odia)'
+                          : opt.id === 'hi'
+                            ? 'हिन्दी (Hindi)'
+                            : opt.id === 'or'
+                              ? 'ଓଡ଼ିଆ (Odia)'
+                              : 'English'
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
                 {/* Mode switcher */}
                 <div className="sai-mode-switch" role="tablist" aria-label="Conversation mode">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === 'voice'}
-                    className={`sai-mode-btn${mode === 'voice' ? ' active' : ''}`}
-                    onClick={() => handleModeSwitch('voice')}
-                  >
-                    <Mic size={14} />
-                    <span>Voice</span>
-                  </button>
                   <button
                     type="button"
                     role="tab"
@@ -384,15 +911,58 @@ export const TalkToSubhamWidget: React.FC = () => {
                     onClick={() => handleModeSwitch('text')}
                   >
                     <MessageSquare size={14} />
-                    <span>Text</span>
+                    <span>{isOr ? 'ଚାଟ୍' : isHi ? 'चैट' : 'Chat'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === 'voice'}
+                    className={`sai-mode-btn${mode === 'voice' ? ' active' : ''}`}
+                    onClick={() => handleModeSwitch('voice')}
+                  >
+                    <Mic size={14} />
+                    <span>{isOr ? 'ଭଏସ୍' : isHi ? 'आवाज़' : 'Live Voice'}</span>
                   </button>
                 </div>
 
-                {/* Live status indicators */}
+                {/* Voice playback mute/unmute toggle in Chat mode */}
+                {mode === 'text' && (
+                  <button
+                    type="button"
+                    className={`sai-icon-btn sai-voice-toggle${tts.muted ? ' muted' : ''}`}
+                    onClick={tts.toggleMute}
+                    aria-label={tts.muted ? 'Unmute AI voice replies' : 'Mute AI voice replies'}
+                    title={tts.muted ? 'Voice replies muted — click to enable' : 'Mute voice replies'}
+                  >
+                    {tts.muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                  </button>
+                )}
+
+                {/* Status pill */}
                 <div className="sai-status-pills" aria-live="polite">
-                  <span className={`sai-status-pill sai-tone-${statusTone}`}>
+                  <span
+                    className={`sai-status-pill sai-tone-${
+                      mode === 'text'
+                        ? serviceStatus?.configured === false
+                          ? 'err'
+                          : 'ok'
+                        : statusTone
+                    }`}
+                  >
                     <span className="sai-pill-dot" />
-                    {mode === 'voice' ? statusLabel : serviceStatus?.configured ? 'Ready' : 'Text'}
+                    {mode === 'voice'
+                      ? statusLabel
+                      : serviceStatus?.configured === false
+                        ? isOr
+                          ? 'ଅଫଲାଇନ୍'
+                          : isHi
+                            ? 'ऑफ़लाइन'
+                            : 'Offline'
+                        : isOr
+                          ? 'ପ୍ରସ୍ତୁତ'
+                          : isHi
+                            ? 'तैयार'
+                            : 'Online'}
                   </span>
                   {mode === 'voice' && live.connectionState === 'connected' && (
                     <span className="sai-timer" aria-label="Conversation duration">
@@ -417,9 +987,25 @@ export const TalkToSubhamWidget: React.FC = () => {
             {serviceStatus && !serviceStatus.configured && (
               <div className="sai-notice" role="alert">
                 <span>
-                  Gemini credentials are not yet configured on the server. Add{' '}
-                  <strong>GEMINI_API_KEY</strong> in <strong>Settings &gt; Secrets</strong> to
-                  activate live voice and chat responses.
+                  {isOr ? (
+                    <>
+                      ସର୍ଭରରେ Gemini କ୍ରେଡେନସିଆଲ୍ ଏପର୍ଯ୍ୟନ୍ତ ସେଟ୍ ହୋଇନାହିଁ। ଲାଇଭ୍ ଭଏସ୍ ଏବଂ ଚାଟ୍ ଉତ୍ତର ଚାଲୁ
+                      କରିବା ପାଇଁ <strong>Settings &gt; Secrets</strong> ରେ{' '}
+                      <strong>GEMINI_API_KEY</strong> ଯୋଡ଼ନ୍ତୁ।
+                    </>
+                  ) : isHi ? (
+                    <>
+                      सर्वर पर Gemini क्रेडेंशियल अभी सेट नहीं हैं। लाइव वॉइस और चैट उत्तर चालू करने
+                      के लिए <strong>Settings &gt; Secrets</strong> में{' '}
+                      <strong>GEMINI_API_KEY</strong> जोड़ें।
+                    </>
+                  ) : (
+                    <>
+                      Gemini credentials are not yet configured on the server. Add{' '}
+                      <strong>GEMINI_API_KEY</strong> in <strong>Settings &gt; Secrets</strong> to
+                      activate live voice and chat responses.
+                    </>
+                  )}
                 </span>
               </div>
             )}
@@ -430,26 +1016,46 @@ export const TalkToSubhamWidget: React.FC = () => {
                 <div className="sai-voice-layout">
                   {/* Left: Orb Stage + Primary Voice Controls */}
                   <div className="sai-voice-stage">
-                    <AiOrb state={displayOrbState} audioLevel={live.audioLevel} />
+                    <AiOrb state={displayOrbState} audioLevel={live.audioLevel} language={language} />
 
                     <div className="sai-mic-indicator" aria-live="polite">
                       {live.connectionState === 'connected' ? (
                         !live.micActive ? (
                           <span className="sai-mic-idle">
-                            <Volume2 size={14} /> Listen-only mode — tap any prompt
+                            <Volume2 size={14} />{' '}
+                            {isOr
+                              ? 'ଶୁଣିବା ମୋଡ୍ — ଯେକୌଣସି ପ୍ରଶ୍ନ ଟ୍ୟାପ୍ କରନ୍ତୁ'
+                              : isHi
+                                ? 'लिसन-ओनली मोड — किसी भी प्रश्न पर टैप करें'
+                                : 'Listen-only mode — tap any prompt'}
                           </span>
                         ) : live.muted ? (
                           <span className="sai-mic-off">
-                            <MicOff size={14} /> Microphone muted
+                            <MicOff size={14} />{' '}
+                            {isOr
+                              ? 'ମାଇକ୍ରୋଫୋନ୍ ମ୍ୟୁଟ୍ ଅଛି'
+                              : isHi
+                                ? 'माइक्रोफ़ोन म्यूट है'
+                                : 'Microphone muted'}
                           </span>
                         ) : (
                           <span className="sai-mic-on">
-                            <Mic size={14} /> Microphone live
+                            <Mic size={14} />{' '}
+                            {isOr
+                              ? 'ମାଇକ୍ରୋଫୋନ୍ ଲାଇଭ୍ ଅଛି'
+                              : isHi
+                                ? 'माइक्रोफ़ोन लाइव है'
+                                : 'Microphone live'}
                           </span>
                         )
                       ) : (
                         <span className="sai-mic-idle">
-                          <Volume2 size={14} /> Real-time Gemini Live voice
+                          <Volume2 size={14} />{' '}
+                          {isOr
+                            ? 'ରିଅଲ୍-ଟାଇମ୍ Gemini Live ଭଏସ୍'
+                            : isHi
+                              ? 'रियल-टाइम Gemini Live वॉइस'
+                              : 'Real-time Gemini Live voice'}
                         </span>
                       )}
                     </div>
@@ -463,7 +1069,8 @@ export const TalkToSubhamWidget: React.FC = () => {
                             className="sai-btn-secondary"
                             onClick={() => void live.startSession()}
                           >
-                            <RefreshCw size={14} /> Reconnect
+                            <RefreshCw size={14} />{' '}
+                            {isOr ? 'ପୁଣି ଯୋଡ଼ନ୍ତୁ' : isHi ? 'दोबारा जुड़ें' : 'Reconnect'}
                           </button>
                           {(live.errorCode === 'MIC_DENIED' ||
                             live.errorCode === 'MIC_NOT_FOUND' ||
@@ -482,7 +1089,7 @@ export const TalkToSubhamWidget: React.FC = () => {
                             className="sai-btn-ghost"
                             onClick={() => handleModeSwitch('text')}
                           >
-                            Switch to Text
+                            {isOr ? 'ଚାଟ୍‌କୁ ଯାଆନ୍ତୁ' : isHi ? 'चैट पर जाएं' : 'Switch to Chat'}
                           </button>
                         </div>
                       </div>
@@ -500,8 +1107,16 @@ export const TalkToSubhamWidget: React.FC = () => {
                           <Mic size={18} />
                           <span>
                             {live.connectionState === 'error'
-                              ? 'Reconnect Voice'
-                              : 'Start Voice Conversation'}
+                              ? isOr
+                                ? 'ପୁଣି ଯୋଡ଼ନ୍ତୁ'
+                                : isHi
+                                  ? 'दोबारा जुड़ें'
+                                  : 'Reconnect Voice'
+                              : isOr
+                                ? 'ଭଏସ୍ କଥାବାର୍ତ୍ତା ଆରମ୍ଭ କରନ୍ତୁ'
+                                : isHi
+                                  ? 'वॉइस बातचीत शुरू करें'
+                                  : 'Start Voice Conversation'}
                           </span>
                         </button>
                       ) : (
@@ -529,7 +1144,7 @@ export const TalkToSubhamWidget: React.FC = () => {
                               className="sai-circle-btn sai-interrupt-btn"
                               onClick={live.interruptSpeaking}
                               aria-label="Stop AI speaking"
-                              title="Interrupt AI"
+                              title="Stop speaking"
                             >
                               <Square size={16} />
                             </button>
@@ -542,7 +1157,13 @@ export const TalkToSubhamWidget: React.FC = () => {
                             aria-label="End voice conversation"
                           >
                             <PhoneOff size={17} />
-                            <span>End Conversation</span>
+                            <span>
+                              {isOr
+                                ? 'କଥାବାର୍ତ୍ତା ବନ୍ଦ କରନ୍ତୁ'
+                                : isHi
+                                  ? 'बातचीत बंद करें'
+                                  : 'End Conversation'}
+                            </span>
                           </button>
                         </>
                       )}
@@ -555,14 +1176,16 @@ export const TalkToSubhamWidget: React.FC = () => {
                         download="Subham_Pradhan_Resume.pdf"
                         className="sai-link-chip"
                       >
-                        <Download size={13} /> Download Resume
+                        <Download size={13} />{' '}
+                        {isOr ? 'ରେଜ୍ୟୁମେ ଡାଉନଲୋଡ୍' : isHi ? 'रेज़्यूमे डाउनलोड' : 'Download Resume'}
                       </a>
                       <button
                         type="button"
                         className="sai-link-chip"
                         onClick={handleNavigateContact}
                       >
-                        <Mail size={13} /> Contact Subham
+                        <Mail size={13} />{' '}
+                        {isOr ? 'ଯୋଗାଯୋଗ କରନ୍ତୁ' : isHi ? 'संपर्क करें' : 'Contact Subham'}
                       </button>
                     </div>
                   </div>
@@ -570,7 +1193,9 @@ export const TalkToSubhamWidget: React.FC = () => {
                   {/* Right: Live Transcript & Conversation Starters */}
                   <div className="sai-transcript-panel">
                     <div className="sai-panel-bar">
-                      <span className="sai-panel-title">Live Transcript</span>
+                      <span className="sai-panel-title">
+                        {isOr ? 'ଲାଇଭ୍ ଟ୍ରାନ୍ସକ୍ରିପ୍ଟ' : isHi ? 'लाइव ट्रांसक्रिप्ट' : 'Live Transcript'}
+                      </span>
                       {messages.length > 0 && (
                         <button
                           type="button"
@@ -578,7 +1203,7 @@ export const TalkToSubhamWidget: React.FC = () => {
                           onClick={handleClearConversation}
                           aria-label="Clear conversation"
                         >
-                          <Trash2 size={13} /> Clear
+                          <Trash2 size={13} /> {isOr ? 'ସଫା କରନ୍ତୁ' : isHi ? 'साफ़ करें' : 'Clear'}
                         </button>
                       )}
                     </div>
@@ -587,13 +1212,14 @@ export const TalkToSubhamWidget: React.FC = () => {
                       {messages.length === 0 ? (
                         <div className="sai-empty-state">
                           <p className="sai-empty-lead">
-                            Ask anything about this website
-                            {serviceStatus?.counts
-                              ? ` — synced with ${serviceStatus.counts.skills} skills, ${serviceStatus.counts.achievements} achievements, ${serviceStatus.counts.certificates} certificates, and ${serviceStatus.counts.journeyPhotos} journey moments.`
-                              : " — Subham's skills, achievements, certificates, education, projects, and contact info."}
+                            {isOr
+                              ? 'ଶୁଭମଙ୍କ ପ୍ରୋଜେକ୍ଟ, ସ୍କିଲ୍ସ, ଇଣ୍ଟର୍ନସିପ୍, ହାକାଥନ ଉପଲବ୍ଧି ଏବଂ InnovateX 6.0 ଭୂମିକା ବିଷୟରେ ଓଡ଼ିଆ, ହିନ୍ଦୀ ବା ଇଂରାଜୀରେ କଥା ହୁଅନ୍ତୁ।'
+                              : isHi
+                                ? 'शुभम के प्रोजेक्ट्स, स्किल्स, इंटर्नशिप, हैकाथॉन उपलब्धियों और InnovateX 6.0 भूमिका के बारे में हिन्दी, ओडिया या अंग्रेज़ी में बात करें।'
+                                : "Ask about Subham's projects, skills, internships, hackathon wins, InnovateX 6.0 role, education, or contact details in English, Hindi, or Odia."}
                           </p>
                           <div className="sai-suggestions-grid">
-                            {SUGGESTED_QUESTIONS.map((q) => (
+                            {suggestedQuestions.map((q) => (
                               <button
                                 key={q}
                                 type="button"
@@ -606,10 +1232,15 @@ export const TalkToSubhamWidget: React.FC = () => {
                           </div>
                           <div className="sai-section-jump">
                             <span className="sai-section-jump-label">
-                              <Compass size={13} /> Jump to a section
+                              <Compass size={13} />{' '}
+                              {isOr
+                                ? 'ଏକ ସେକ୍ସନ୍‌କୁ ଯାଆନ୍ତୁ'
+                                : isHi
+                                  ? 'किसी सेक्शन पर जाएं'
+                                  : 'Jump to a section'}
                             </span>
                             <div className="sai-section-chips">
-                              {PORTFOLIO_NAV_CHIPS.map((s) => (
+                              {navChips.map((s) => (
                                 <button
                                   key={s.id}
                                   type="button"
@@ -631,7 +1262,18 @@ export const TalkToSubhamWidget: React.FC = () => {
                               className={`sai-msg sai-msg-${msg.role}`}
                             >
                               <div className="sai-msg-meta">
-                                <span>{msg.role === 'user' ? 'You' : 'SUBHAM AI'}</span>
+                                <span className="sai-msg-author">
+                                  {msg.role === 'assistant' && (
+                                    <img src={avatarUrl} alt="" className="sai-msg-avatar" />
+                                  )}
+                                  {msg.role === 'user'
+                                    ? isOr
+                                      ? 'ଆପଣ'
+                                      : isHi
+                                        ? 'आप'
+                                        : 'You'
+                                    : 'SUBHAM AI'}
+                                </span>
                                 {msg.role === 'assistant' && !msg.streaming && (
                                   <button
                                     type="button"
@@ -642,11 +1284,13 @@ export const TalkToSubhamWidget: React.FC = () => {
                                   >
                                     {copiedId === msg.id ? (
                                       <>
-                                        <Check size={12} /> Copied
+                                        <Check size={12} />{' '}
+                                        {isOr ? 'କପି ହେଲା' : isHi ? 'कॉपी हुआ' : 'Copied'}
                                       </>
                                     ) : (
                                       <>
-                                        <Copy size={12} /> Copy
+                                        <Copy size={12} />{' '}
+                                        {isOr ? 'କପି' : isHi ? 'कॉपी' : 'Copy'}
                                       </>
                                     )}
                                   </button>
@@ -695,24 +1339,41 @@ export const TalkToSubhamWidget: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                /* TEXT MODE */
+                /* FAST STREAMING CHAT + CHUNKED VOICE MODE */
                 <div className="sai-text-layout">
                   <div className="sai-panel-bar">
-                    <span className="sai-panel-title">Chat with SUBHAM AI</span>
+                    <span className="sai-panel-title">
+                      <Sparkles size={13} className="sai-title-spark" />{' '}
+                      {isOr
+                        ? 'ପୋର୍ଟଫୋଲିଓ ଆସିଷ୍ଟାଣ୍ଟ'
+                        : isHi
+                          ? 'पोर्टफोलियो असिस्टेंट'
+                          : 'Portfolio Representative'}
+                    </span>
                     <div className="sai-panel-bar-actions">
+                      {tts.isPlaying && (
+                        <button
+                          type="button"
+                          className="sai-clear-btn sai-stop-audio-btn"
+                          onClick={tts.stop}
+                          aria-label="Stop audio playback"
+                        >
+                          <Square size={11} /> {isOr ? 'ବନ୍ଦ' : isHi ? 'रोकें' : 'Stop Audio'}
+                        </button>
+                      )}
                       <a
                         href="/assets/aistudio/subham_pradhan_Resume_bcb13f62.pdf"
                         download="Subham_Pradhan_Resume.pdf"
                         className="sai-clear-btn"
                       >
-                        <Download size={13} /> Resume
+                        <Download size={13} /> {isOr ? 'ରେଜ୍ୟୁମେ' : isHi ? 'रेज़्यूमे' : 'Resume'}
                       </a>
                       <button
                         type="button"
                         className="sai-clear-btn"
                         onClick={handleNavigateContact}
                       >
-                        <Mail size={13} /> Contact
+                        <Mail size={13} /> {isOr ? 'ଯୋଗାଯୋଗ' : isHi ? 'संपर्क' : 'Contact'}
                       </button>
                       {messages.length > 0 && (
                         <button
@@ -721,7 +1382,7 @@ export const TalkToSubhamWidget: React.FC = () => {
                           onClick={handleClearConversation}
                           aria-label="Clear conversation"
                         >
-                          <Trash2 size={13} /> Clear
+                          <Trash2 size={13} /> {isOr ? 'ସଫା' : isHi ? 'साफ़' : 'Clear'}
                         </button>
                       )}
                     </div>
@@ -730,17 +1391,30 @@ export const TalkToSubhamWidget: React.FC = () => {
                   <div className="sai-chat-scroll">
                     {messages.length === 0 ? (
                       <div className="sai-empty-state sai-empty-centered">
-                        <AiOrb state="idle" audioLevel={0} compact />
+                        <AiOrb state={displayOrbState} audioLevel={tts.audioLevel} compact language={language} />
                         <p className="sai-empty-lead">
-                          Hi! I&apos;m <strong>SUBHAM AI</strong> — synced with every section of
-                          this portfolio
-                          {serviceStatus?.counts
-                            ? ` (${serviceStatus.counts.skills} skills, ${serviceStatus.counts.achievements} achievements, ${serviceStatus.counts.certificates} certificates, ${serviceStatus.counts.journeyPhotos} photos).`
-                            : '.'}{' '}
-                          Ask anything about Subham or jump straight to a section.
+                          {isOr ? (
+                            <>
+                              ନମସ୍କାର! ମୁଁ <strong>SUBHAM AI</strong> — ଶୁଭମ ପ୍ରଧାନଙ୍କ ବ୍ୟକ୍ତିଗତ ପୋର୍ଟଫୋଲିଓ
+                              ଆସିଷ୍ଟାଣ୍ଟ। ତାଙ୍କ ପ୍ରୋଜେକ୍ଟ, ସ୍କିଲ୍ସ, ହାକାଥନ ବିଜୟ, ଇଣ୍ଟର୍ନସିପ୍ ବା InnovateX 6.0
+                              ଭୂମିକା ବିଷୟରେ ପଚାରନ୍ତୁ।
+                            </>
+                          ) : isHi ? (
+                            <>
+                              नमस्ते! मैं <strong>SUBHAM AI</strong> हूँ — शुभम प्रधान का पर्सनल पोर्टफोलियो
+                              असिस्टेंट। उनके प्रोजेक्ट्स, स्किल्स, हैकाथॉन जीत, इंटर्नशिप या InnovateX 6.0
+                              भूमिका के बारे में पूछें।
+                            </>
+                          ) : (
+                            <>
+                              Hi! I&apos;m <strong>SUBHAM AI</strong> — Subham Pradhan&apos;s personal
+                              portfolio assistant. Ask about his projects, technical skills, hackathon
+                              wins, internships, or InnovateX 6.0 role.
+                            </>
+                          )}
                         </p>
                         <div className="sai-suggestions-grid">
-                          {SUGGESTED_QUESTIONS.map((q) => (
+                          {suggestedQuestions.map((q) => (
                             <button
                               key={q}
                               type="button"
@@ -753,10 +1427,15 @@ export const TalkToSubhamWidget: React.FC = () => {
                         </div>
                         <div className="sai-section-jump sai-section-jump-centered">
                           <span className="sai-section-jump-label">
-                            <Compass size={13} /> Jump to a section
+                            <Compass size={13} />{' '}
+                            {isOr
+                              ? 'ଏକ ସେକ୍ସନ୍‌କୁ ଯାଆନ୍ତୁ'
+                              : isHi
+                                ? 'किसी सेक्शन पर जाएं'
+                                : 'Jump to a section'}
                           </span>
                           <div className="sai-section-chips">
-                            {PORTFOLIO_NAV_CHIPS.map((s) => (
+                            {navChips.map((s) => (
                               <button
                                 key={s.id}
                                 type="button"
@@ -772,63 +1451,134 @@ export const TalkToSubhamWidget: React.FC = () => {
                       </div>
                     ) : (
                       <>
-                        {messages.map((msg) => (
-                          <div key={msg.id} className={`sai-msg sai-msg-${msg.role}`}>
-                            <div className="sai-msg-meta">
-                              <span>{msg.role === 'user' ? 'You' : 'SUBHAM AI'}</span>
-                              {msg.role === 'assistant' && (
-                                <button
-                                  type="button"
-                                  className="sai-copy-btn"
-                                  onClick={() => void handleCopy(msg.id, msg.text)}
-                                  aria-label="Copy AI response"
-                                  title="Copy response"
-                                >
-                                  {copiedId === msg.id ? (
-                                    <>
-                                      <Check size={12} /> Copied
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Copy size={12} /> Copy
-                                    </>
+                        {messages.map((msg) => {
+                          const isThisPlaying = tts.playingMessageId === msg.id;
+                          const isThisAudioLoading = tts.loadingMessageId === msg.id;
+                          const thisTtsError = tts.ttsErrors[msg.id];
+                          const isThisStreaming = streamingMsgId === msg.id && msg.streaming;
+
+                          return (
+                            <div key={msg.id} className={`sai-msg sai-msg-${msg.role}`}>
+                              <div className="sai-msg-meta">
+                                <span className="sai-msg-author">
+                                  {msg.role === 'assistant' && (
+                                    <img src={avatarUrl} alt="" className="sai-msg-avatar" />
                                   )}
-                                </button>
-                              )}
-                            </div>
-                            <p className="sai-msg-text">{msg.text}</p>
-                            {msg.role === 'assistant' &&
-                              msg.sections &&
-                              msg.sections.length > 0 && (
-                                <div className="sai-msg-sections">
-                                  {msg.sections.map((sec) => (
+                                  {msg.role === 'user'
+                                    ? isOr
+                                      ? 'ଆପଣ'
+                                      : isHi
+                                        ? 'आप'
+                                        : 'You'
+                                    : 'SUBHAM AI'}
+                                  {isThisPlaying && (
+                                    <span className="sai-inline-wave" aria-label="Playing audio">
+                                      <i />
+                                      <i />
+                                      <i />
+                                      <i />
+                                    </span>
+                                  )}
+                                </span>
+
+                                {msg.role === 'assistant' && msg.text && !msg.streaming && (
+                                  <div className="sai-msg-actions">
                                     <button
-                                      key={sec.id}
                                       type="button"
-                                      className="sai-msg-section-btn"
-                                      onClick={() => handleNavigateSection(sec.id)}
+                                      className={`sai-copy-btn${isThisPlaying ? ' active' : ''}`}
+                                      onClick={() => {
+                                        if (isThisPlaying || isThisAudioLoading) {
+                                          tts.stop();
+                                        } else {
+                                          void tts.speakMessage(msg.id, msg.text, language);
+                                        }
+                                      }}
+                                      aria-label={isThisPlaying ? 'Stop voice playback' : 'Play or replay voice response'}
+                                      title={isThisPlaying ? 'Stop' : 'Play / Replay voice'}
                                     >
-                                      {sec.label}
-                                      <ArrowUpRight size={12} />
+                                      {isThisPlaying ? (
+                                        <>
+                                          <Square size={11} /> {isOr ? 'ବନ୍ଦ' : isHi ? 'रोकें' : 'Stop'}
+                                        </>
+                                      ) : isThisAudioLoading ? (
+                                        <>
+                                          <RefreshCw size={11} className="sai-spin-icon" />{' '}
+                                          {isOr ? 'ଲୋଡ୍...' : isHi ? 'लोड...' : 'Audio...'}
+                                        </>
+                                      ) : (
+                                        <>
+                                          {tts.muted ? <Play size={11} /> : <RotateCcw size={11} />}{' '}
+                                          {isOr ? 'ଶୁଣନ୍ତୁ' : isHi ? 'सुनें' : 'Replay'}
+                                        </>
+                                      )}
                                     </button>
-                                  ))}
+                                    <button
+                                      type="button"
+                                      className="sai-copy-btn"
+                                      onClick={() => void handleCopy(msg.id, msg.text)}
+                                      aria-label="Copy AI response"
+                                      title="Copy response"
+                                    >
+                                      {copiedId === msg.id ? (
+                                        <>
+                                          <Check size={12} />{' '}
+                                          {isOr ? 'କପି ହେଲା' : isHi ? 'कॉपी हुआ' : 'Copied'}
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Copy size={12} />{' '}
+                                          {isOr ? 'କପି' : isHi ? 'कॉपी' : 'Copy'}
+                                        </>
+                                      )}
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+
+                              {isThisStreaming && !msg.text ? (
+                                <div className="sai-typing-dots" aria-label="Thinking">
+                                  <span />
+                                  <span />
+                                  <span />
+                                </div>
+                              ) : (
+                                <p className="sai-msg-text">
+                                  {msg.text}
+                                  {isThisStreaming && (
+                                    <span className="sai-stream-cursor" aria-hidden="true" />
+                                  )}
+                                </p>
+                              )}
+
+                              {thisTtsError && !msg.streaming && (
+                                <div className="sai-tts-fallback" role="status">
+                                  <VolumeX size={12} />
+                                  <span>{thisTtsError}</span>
                                 </div>
                               )}
-                          </div>
-                        ))}
 
-                        {textLoading && (
-                          <div className="sai-msg sai-msg-assistant sai-typing">
-                            <div className="sai-msg-meta">
-                              <span>SUBHAM AI</span>
+                              {msg.role === 'assistant' &&
+                                !msg.streaming &&
+                                !msg.offTopic &&
+                                msg.sections &&
+                                msg.sections.length > 0 && (
+                                  <div className="sai-msg-sections">
+                                    {msg.sections.map((sec) => (
+                                      <button
+                                        key={sec.id}
+                                        type="button"
+                                        className="sai-msg-section-btn"
+                                        onClick={() => handleNavigateSection(sec.id)}
+                                      >
+                                        {sec.label}
+                                        <ArrowUpRight size={12} />
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
                             </div>
-                            <div className="sai-typing-dots" aria-label="Thinking">
-                              <span />
-                              <span />
-                              <span />
-                            </div>
-                          </div>
-                        )}
+                          );
+                        })}
 
                         {followUps.length > 0 && !textLoading && (
                           <div className="sai-followups">
@@ -852,6 +1602,15 @@ export const TalkToSubhamWidget: React.FC = () => {
                   {textError && (
                     <div className="sai-error-inline" role="alert">
                       <span>{textError}</span>
+                      {lastFailedPrompt && (
+                        <button
+                          type="button"
+                          className="sai-retry-btn"
+                          onClick={() => void sendTextMessage(lastFailedPrompt, { isRetry: true })}
+                        >
+                          <RefreshCw size={12} /> {isOr ? 'ପୁଣି ଚେଷ୍ଟା' : isHi ? 'दोबारा प्रयास' : 'Retry'}
+                        </button>
+                      )}
                     </div>
                   )}
 
@@ -862,6 +1621,16 @@ export const TalkToSubhamWidget: React.FC = () => {
                       void sendTextMessage(draft);
                     }}
                   >
+                    <button
+                      type="button"
+                      className={`sai-mic-composer-btn${dictating ? ' active' : ''}`}
+                      onClick={handleToggleDictation}
+                      aria-label={dictating ? 'Stop voice input' : 'Speak a question'}
+                      title={dictating ? 'Listening — tap to stop' : 'Speak your question'}
+                    >
+                      {dictating ? <MicOff size={17} /> : <Mic size={17} />}
+                    </button>
+
                     <textarea
                       ref={inputRef}
                       className="sai-input"
@@ -874,19 +1643,43 @@ export const TalkToSubhamWidget: React.FC = () => {
                           void sendTextMessage(draft);
                         }
                       }}
-                      placeholder="Ask about Care4U, skills, hackathons, or hiring..."
+                      placeholder={
+                        dictating
+                          ? isOr
+                            ? 'ଶୁଣୁଛି... କହନ୍ତୁ'
+                            : isHi
+                              ? 'सुन रहा हूँ... बोलिए'
+                              : 'Listening... speak your question'
+                          : isOr
+                            ? 'ଶୁଭମଙ୍କ ପ୍ରୋଜେକ୍ଟ, ସ୍କିଲ୍ସ, ହାକାଥନ ବା ଯୋଗାଯୋଗ ବିଷୟରେ ପଚାରନ୍ତୁ...'
+                            : isHi
+                              ? 'शुभम के प्रोजेक्ट्स, स्किल्स, हैकाथॉन या संपर्क के बारे में पूछें...'
+                              : "Ask about Subham's projects, skills, hackathons, or contact..."
+                      }
                       maxLength={1500}
-                      disabled={textLoading}
                       aria-label="Message SUBHAM AI"
                     />
-                    <button
-                      type="submit"
-                      className="sai-send-btn"
-                      disabled={textLoading || !draft.trim()}
-                      aria-label="Send message"
-                    >
-                      <Send size={17} />
-                    </button>
+
+                    {textLoading ? (
+                      <button
+                        type="button"
+                        className="sai-send-btn sai-stop-btn"
+                        onClick={stopGeneration}
+                        aria-label="Stop generating"
+                        title="Stop generation"
+                      >
+                        <Square size={15} />
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        className="sai-send-btn"
+                        disabled={!draft.trim()}
+                        aria-label="Send message"
+                      >
+                        <Send size={17} />
+                      </button>
+                    )}
                   </form>
                 </div>
               )}

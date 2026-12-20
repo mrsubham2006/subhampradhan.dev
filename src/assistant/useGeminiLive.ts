@@ -4,10 +4,11 @@ import {
   computeRmsLevel,
   float32ToPcm16Base64,
 } from './audioUtils';
-import type { ChatMessage, ConnectionState, OrbState } from './types';
+import type { AssistantLanguage, ChatMessage, ConnectionState, OrbState } from './types';
 
 interface UseGeminiLiveOptions {
   messages: ChatMessage[];
+  language: AssistantLanguage;
   onUpsertTranscript: (role: 'user' | 'assistant', chunk: string, isNewTurn: boolean) => void;
   onFinalizeStreaming: () => void;
 }
@@ -30,10 +31,12 @@ export interface GeminiLiveControls {
   toggleMute: () => void;
   interruptSpeaking: () => void;
   sendTextToLive: (text: string) => boolean;
+  notifyLanguageChange: (language: AssistantLanguage) => void;
 }
 
 export function useGeminiLive({
   messages,
+  language,
   onUpsertTranscript,
   onFinalizeStreaming,
 }: UseGeminiLiveOptions): GeminiLiveControls {
@@ -64,12 +67,16 @@ export function useGeminiLive({
   const userTurnOpenRef = useRef(false);
   const aiTurnOpenRef = useRef(false);
   const messagesRef = useRef<ChatMessage[]>(messages);
+  const languageRef = useRef<AssistantLanguage>(language);
   const onUpsertRef = useRef(onUpsertTranscript);
   const onFinalizeRef = useRef(onFinalizeStreaming);
 
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+  useEffect(() => {
+    languageRef.current = language;
+  }, [language]);
   useEffect(() => {
     onUpsertRef.current = onUpsertTranscript;
   }, [onUpsertTranscript]);
@@ -231,6 +238,18 @@ export function useGeminiLive({
     }
   }, []);
 
+  const notifyLanguageChange = useCallback((nextLang: AssistantLanguage) => {
+    languageRef.current = nextLang;
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      try {
+        ws.send(JSON.stringify({ type: 'language', language: nextLang }));
+      } catch {
+        // Ignore send error
+      }
+    }
+  }, []);
+
   const startSession = useCallback(
     async (initialText?: string, options?: { listenOnly?: boolean }) => {
       const listenOnly = Boolean(options?.listenOnly);
@@ -291,22 +310,40 @@ export function useGeminiLive({
               return true;
             }
           })();
+          const isOr = languageRef.current === 'or';
+          const isHi = languageRef.current === 'hi';
           if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
             setErrorCode('MIC_DENIED');
             setErrorMessage(
-              inIframe
-                ? 'Microphone access was blocked in this browser or preview frame. Click the lock/camera icon in your address bar to allow Microphone, open the app in a new tab, use Listen-Only Voice, or switch to Text Mode.'
-                : 'Microphone access was denied. Please allow Microphone permission in your browser settings, use Listen-Only Voice, or switch to Text Mode.'
+              isOr
+                ? inIframe
+                  ? 'ଏହି ବ୍ରାଉଜର୍ ବା ପ୍ରିଭ୍ୟୁ ଫ୍ରେମରେ ମାଇକ୍ରୋଫୋନ୍ ଅନୁମତି ବ୍ଲକ୍ ଅଛି। ଦୟାକରି ଏଡ୍ରେସ୍ ବାର୍‌ରୁ Microphone ଅନୁମତି ଦିଅନ୍ତୁ, Listen-Only Voice ବ୍ୟବହାର କରନ୍ତୁ, ବା Text Mode ବାଛନ୍ତୁ।'
+                  : 'ମାଇକ୍ରୋଫୋନ୍ ଅନୁମତି ମିଳିଲା ନାହିଁ। ଦୟାକରି ବ୍ରାଉଜର୍ ସେଟିଂରୁ Microphone ଅନୁମତି ଦିଅନ୍ତୁ, Listen-Only Voice ବ୍ୟବହାର କରନ୍ତୁ, ବା Text Mode ବାଛନ୍ତୁ।'
+                : isHi
+                  ? inIframe
+                    ? 'ब्राउज़र या प्रीव्यू फ़्रेम में माइक्रोफ़ोन की अनुमति ब्लॉक है। कृपया एड्रेस बार से Microphone अनुमति दें, Listen-Only Voice इस्तेमाल करें, या Text Mode चुनें।'
+                    : 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया ब्राउज़र सेटिंग में Microphone अनुमति दें, Listen-Only Voice इस्तेमाल करें, या Text Mode चुनें।'
+                  : inIframe
+                    ? 'Microphone access was blocked in this browser or preview frame. Click the lock/camera icon in your address bar to allow Microphone, open the app in a new tab, use Listen-Only Voice, or switch to Text Mode.'
+                    : 'Microphone access was denied. Please allow Microphone permission in your browser settings, use Listen-Only Voice, or switch to Text Mode.'
             );
           } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
             setErrorCode('MIC_NOT_FOUND');
             setErrorMessage(
-              'No microphone was detected on this device. You can use Listen-Only Voice or switch to Text Mode.'
+              isOr
+                ? 'ଏହି ଡିଭାଇସରେ କୌଣସି ମାଇକ୍ରୋଫୋନ୍ ମିଳିଲା ନାହିଁ। ଆପଣ Listen-Only Voice ବା Text Mode ବ୍ୟବହାର କରିପାରିବେ।'
+                : isHi
+                  ? 'इस डिवाइस पर कोई माइक्रोफ़ोन नहीं मिला। आप Listen-Only Voice या Text Mode का उपयोग कर सकते हैं।'
+                  : 'No microphone was detected on this device. You can use Listen-Only Voice or switch to Text Mode.'
             );
           } else {
             setErrorCode('MIC_ERROR');
             setErrorMessage(
-              'Could not access the microphone. Check your device settings, use Listen-Only Voice, or switch to Text Mode.'
+              isOr
+                ? 'ମାଇକ୍ରୋଫୋନ୍ ଚାଲୁ ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ଡିଭାଇସ୍ ସେଟିଂ ଯାଞ୍ଚ କରନ୍ତୁ ବା Text Mode କୁ ଯାଆନ୍ତୁ।'
+                : isHi
+                  ? 'माइक्रोफ़ोन चालू नहीं हो सका। कृपया डिवाइस सेटिंग जांचें या Text Mode में स्विच करें।'
+                  : 'Could not access the microphone. Check your device settings, use Listen-Only Voice, or switch to Text Mode.'
             );
           }
           return;
@@ -322,7 +359,7 @@ export function useGeminiLive({
 
       // 2. Open WebSocket to server-side Gemini Live proxy
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/api/assistant/live`;
+      const wsUrl = `${protocol}//${window.location.host}/api/assistant/live?lang=${encodeURIComponent(languageRef.current)}`;
 
       let ws: WebSocket;
       try {
@@ -557,5 +594,6 @@ export function useGeminiLive({
     toggleMute,
     interruptSpeaking,
     sendTextToLive,
+    notifyLanguageChange,
   };
 }
