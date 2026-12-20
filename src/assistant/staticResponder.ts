@@ -133,10 +133,10 @@ export function answerFromPortfolio(
       sections: sections.length ? sections : [{ id: 'certificates', label: lang === 'or' ? 'ସାର୍ଟିଫିକେଟ୍ ଦେଖନ୍ତୁ' : lang === 'hi' ? 'सर्टिफिकेट देखें' : 'View Certificates' }],
       reply:
         lang === 'or'
-          ? 'ଏହି ପୋର୍ଟଫୋଲିଓରେ 44ଟି ଯାଞ୍ଚିତ ସାର୍ଟିଫିକେଟ୍ ଅଛି (ହାକାଥନ, କ୍ଲାଉଡ୍, ଇଣ୍ଟର୍ନସିପ୍, ଟେକ୍ନିକାଲ୍ ଓ ଉପଲବ୍ଧି)। Certificates ସେକ୍ସନ୍‌ରେ “View All Certificates” କ୍ଲିକ୍ କରି ସବୁ ଦେଖି ଓ ସର୍ଚ୍ଚ କରିପାରିବେ।'
+          ? 'ଏହି ପୋର୍ଟଫୋଲିଓରେ 46ଟି ଯାଞ୍ଚିତ ସାର୍ଟିଫିକେଟ୍ ଅଛି (ହାକାଥନ, କ୍ଲାଉଡ୍, ଇଣ୍ଟର୍ନସିପ୍, ଟେକ୍ନିକାଲ୍ ଓ ଉପଲବ୍ଧି)। Certificates ସେକ୍ସନ୍‌ରେ “View All Certificates” କ୍ଲିକ୍ କରି ସବୁ ଦେଖି ଓ ସର୍ଚ୍ଚ କରିପାରିବେ।'
           : lang === 'hi'
-            ? 'इस पोर्टफोलियो में 44 सत्यापित सर्टिफिकेट शामिल हैं (हैकाथॉन, क्लाउड, इंटर्नशिप, टेक्निकल और उपलब्धियां)। Certificates सेक्शन में “View All Certificates” पर क्लिक करके आप सभी देख और खोज सकते हैं।'
-            : 'This portfolio showcases 44 verified certificates spanning hackathons, cloud programs, internships, technical workshops, and achievements. Open the Certificates section and click “View All Certificates” to filter or search the full archive.',
+            ? 'इस पोर्टफोलियो में 46 सत्यापित सर्टिफिकेट शामिल हैं (हैकाथॉन, क्लाउड, इंटर्नशिप, टेक्निकल और उपलब्धियां)। Certificates सेक्शन में “View All Certificates” पर क्लिक करके आप सभी देख और खोज सकते हैं।'
+            : 'This portfolio showcases 46 verified certificates spanning hackathons, cloud programs, internships, technical workshops, and achievements. Open the Certificates section and click “View All Certificates” to filter or search the full archive.',
     };
   }
 

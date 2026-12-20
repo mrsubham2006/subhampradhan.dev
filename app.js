@@ -8,6 +8,20 @@
 
 const CERTIFICATES = [
   {
+    title: "hackFront India: Edition 01, 2026",
+    org: "Where U Elevate",
+    date: "December 2026",
+    img: "/assets/aistudio/image_f1cba77c.png",
+    desc: "Certificate of Participation presented to Subham Pradhan of Team CODE BLAZE in hackFront India: A Nationwide Innovation League, Edition 01 | 2026. Certificate No: ywjv076yfuvi (Issued 1st December 2026)."
+  },
+  {
+    title: "TECHVERSE 2026 — IT Conclave",
+    org: "GITAM Bhubaneswar & Pinnacle HR",
+    date: "November 2026",
+    img: "/assets/aistudio/image_d21e5e4e_upright.png",
+    desc: "Certificate of Participation for active participation in TECHVERSE 2026 – IT Conclave (Transforming Metrics Into Moves), organized by Gandhi Institute of Technology and Management (GITAM), Bhubaneswar, in association with Pinnacle Human Resource Pvt. Ltd., held on 11th November 2026."
+  },
+  {
     title: "HackForge 2.0 — 2nd Runners-Up",
     org: "RCM Global BSchool (Brahmastra 2026)",
     date: "April 2026",
@@ -535,10 +549,10 @@ function escapeHtml(str) {
 
 function getCertificateCategory(cert) {
   const hay = `${cert.title || ""} ${cert.org || ""} ${cert.desc || ""}`.toLowerCase();
-  if (/hackforge|hackathon|geo hack|innovatex|innovate x/.test(hay)) return "Hackathon";
+  if (/hackforge|hackfront|hackathon|geo hack|innovatex|innovate x/.test(hay)) return "Hackathon";
   if (/intern|offer letter|eduskills/.test(hay)) return "Internship";
   if (/google cloud|developer program|cloud/.test(hay)) return "Cloud";
-  if (/workshop|react js|ai introductory/.test(hay)) return "Technical";
+  if (/workshop|react js|ai introductory|techverse|conclave/.test(hay)) return "Technical";
   return "Achievement";
 }
 

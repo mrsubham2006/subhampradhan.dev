@@ -399,7 +399,7 @@ function getWebsiteSnapshot() {
       counts: {
         skills: 13,
         achievements: 6,
-        certificates: 44,
+        certificates: 46,
         journeyPhotos: 0,
         educationStages: 4,
       },
@@ -411,7 +411,7 @@ function getWebsiteSnapshot() {
 const SECTION_KEYWORDS = [
   { id: 'skills', label: 'View Skills', labelHi: 'स्किल्स देखें', labelOr: 'ସ୍କିଲ୍ସ ଦେଖନ୍ତୁ', terms: ['skill', 'tech', 'stack', 'react', 'node', 'express', 'mongo', 'mysql', 'firebase', 'html', 'css', 'javascript', 'typescript', 'python', 'git', 'cloud', 'proficiency', 'next.js', 'nextjs', 'tailwind', 'expo', 'java', 'sql', 'postman', 'स्किल', 'कौशल', 'तकनीक', 'टेक्नोलॉजी', 'ସ୍କିଲ', 'ସ୍କିଲ୍ସ', 'କୌଶଳ', 'ଟେକ୍ନୋଲୋଜି', 'kya aata'] },
   { id: 'achievements', label: 'View Achievements', labelHi: 'उपलब्धियां देखें', labelOr: 'ଉପଲବ୍ଧି ଦେଖନ୍ତୁ', terms: ['achievement', 'hackathon', 'runner', 'bhram', 'brahm', 'hackforge', 'rcm', 'odyssey', 'bcet', 'balasore', 'achilles', 'code blaze', 'iit', 'geo hack', 'iiit', 'bput', 'nirmaan', 'trophy', 'prize', 'award', 'finalist', 'competition', 'win', 'won', 'उपलब्धि', 'हैकाथॉन', 'पुरस्कार', 'ट्रॉफी', 'जीत', 'रनर', 'अवार्ड', 'ଉପଲବ୍ଧି', 'ହାକାଥନ', 'ହାକାଥନ୍', 'ପୁରସ୍କାର', 'ଟ୍ରଫି', 'ଜିତି', 'ରନର', 'jeet'] },
-  { id: 'certificates', label: 'View Certificates', labelHi: 'सर्टिफिकेट देखें', labelOr: 'ସାର୍ଟିଫିକେଟ୍ ଦେଖନ୍ତୁ', terms: ['certificate', 'certification', 'credential', 'badge', 'innovatex', 'world standards', 'space day', 'workshop', 'offer letter', 'innovators', 'google developer program', 'सर्टिफिकेट', 'प्रमाणपत्र', 'बैज', 'वर्कशॉप', 'ସାର୍ଟିଫିକେଟ', 'ସାର୍ଟିଫିକେଟ୍', 'ପ୍ରମାଣପତ୍ର', 'ବ୍ୟାଜ', 'pramanpatra'] },
+  { id: 'certificates', label: 'View Certificates', labelHi: 'सर्टिफिकेट देखें', labelOr: 'ସାର୍ଟିଫିକେଟ୍ ଦେଖନ୍ତୁ', terms: ['certificate', 'certification', 'credential', 'badge', 'innovatex', 'hackfront', 'techverse', 'where u elevate', 'gitam', 'world standards', 'space day', 'workshop', 'offer letter', 'innovators', 'google developer program', 'सर्टिफिकेट', 'प्रमाणपत्र', 'बैज', 'वर्कशॉप', 'ସାର୍ଟିଫିକେଟ', 'ସାର୍ଟିଫିକେଟ୍', 'ପ୍ରମାଣପତ୍ର', 'ବ୍ୟାଜ', 'pramanpatra'] },
   { id: 'experience', label: 'View Experience', labelHi: 'अनुभव देखें', labelOr: 'ଅଭିଜ୍ଞତା ଦେଖନ୍ତୁ', terms: ['experience', 'intern', 'internship', 'web bocket', 'eduskill', 'cognifyz', 'nidhi', 'co-founder', 'coo', 'work history', 'role', 'career', 'job', 'cybersecurity', 'अनुभव', 'इंटर्नशिप', 'इंटर्न', 'भूमिका', 'ଅଭିଜ୍ଞତା', 'ଇଣ୍ଟର୍ଣ୍ଣସିପ', 'ଇଣ୍ଟର୍ନସିପ୍', 'ଇଣ୍ଟର୍ନ', 'kaam', 'anubhav'] },
   { id: 'education', label: 'Explore Education', labelHi: 'शिक्षा देखें', labelOr: 'ଶିକ୍ଷା ଦେଖନ୍ତୁ', terms: ['education', 'college', 'school', 'degree', 'b.tech', 'btech', 'giet', 'itamati', 'vidwan', 'sv high', 'adal', 'kalinga lotus', 'ranpur', 'scout', 'rajya puraskar', 'olympiad', 'grade', 'academic', 'study', 'student', 'year', 'शिक्षा', 'पढ़ाई', 'कॉलेज', 'स्कूल', 'डिग्री', 'ଶିକ୍ଷା', 'ପାଠପଢ଼ା', 'କଲେଜ', 'ସ୍କୁଲ', 'ଡିଗ୍ରୀ', 'padhai', 'shiksha'] },
   { id: 'community', label: 'View Community', labelHi: 'कम्युनिटी देखें', labelOr: 'କମ୍ୟୁନିଟି ଦେଖନ୍ତୁ', terms: ['community', 'gdg', 'lead', 'mentor', 'study jam', 'open source', 'outreach', 'innovatex', 'pr & outreach', 'leadership', 'कम्युनिटी', 'समुदाय', 'नेतृत्व', 'କମ୍ୟୁନିଟି', 'ସମୁଦାୟ', 'ନେତୃତ୍ୱ'] },
